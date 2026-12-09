@@ -1,0 +1,64 @@
+# Manual deploy to Cloud Run. See ops/README.md for the one-time setup.
+# Repository variables: GCP_PROJECT_ID, GCP_REGION, GCP_WIF_PROVIDER, GCP_DEPLOY_SA, GCP_RUNTIME_SA, CLOUD_SQL_INSTANCE,
+# PUBLIC_BASE_URL, CRON_SERVICE_ACCOUNT, GMAIL_SERVICE_ACCOUNT, FRESHDESK_DOMAIN, SLACK_ALERTS_CHANNEL,
+# SLACK_WEEKLY_CHANNEL, SLACK_CX_ONCALL_GROUP
+name: deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency: deploy
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: checks
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - uses: google-github-actions/deploy-cloudrun@v3
+        with:
+          service: gtm-brain
+          source: .
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          region: ${{ vars.GCP_REGION }}
+          # Webhook senders have no Google identity, so app/auth.py checks every caller instead of IAM.
+          flags: >-
+            --allow-unauthenticated
+            --no-cpu-throttling
+            --timeout=900
+            --max-instances=5
+            --service-account=${{ vars.GCP_RUNTIME_SA }}
+            --add-cloudsql-instances=${{ vars.CLOUD_SQL_INSTANCE }}
+          env_vars: |-
+            GIT_COMMIT_SHA=${{ github.sha }}
+            GCP_PROJECT_ID=${{ vars.GCP_PROJECT_ID }}
+            PUBLIC_BASE_URL=${{ vars.PUBLIC_BASE_URL }}
+            CRON_SERVICE_ACCOUNT=${{ vars.CRON_SERVICE_ACCOUNT }}
+            GMAIL_SERVICE_ACCOUNT=${{ vars.GMAIL_SERVICE_ACCOUNT }}
+            FRESHDESK_DOMAIN=${{ vars.FRESHDESK_DOMAIN }}
+            SLACK_ALERTS_CHANNEL=${{ vars.SLACK_ALERTS_CHANNEL }}
+            SLACK_WEEKLY_CHANNEL=${{ vars.SLACK_WEEKLY_CHANNEL }}
+            SLACK_CX_ONCALL_GROUP=${{ vars.SLACK_CX_ONCALL_GROUP }}
+          secrets: |-
+            PG_LOOKUP_DSN=pg-lookup-dsn:latest
+            IDENTITY_HMAC_KEY=identity-hmac-key:latest
+            HUBSPOT_ACCESS_TOKEN=hubspot-access-token:latest
+            HUBSPOT_WEBHOOK_SECRET=hubspot-webhook-secret:latest
+            FRESHDESK_API_KEY=freshdesk-api-key:latest
+            FRESHDESK_WEBHOOK_TOKEN=freshdesk-webhook-token:latest
+            CALLS_WEBHOOK_SECRET=calls-webhook-secret:latest
+            SLACK_BOT_TOKEN=slack-bot-token:latest
+            SLACK_SIGNING_SECRET=slack-signing-secret:latest

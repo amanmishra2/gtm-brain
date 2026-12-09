@@ -1,0 +1,22 @@
+{
+  "event": {
+    "call_id": "call_7f31", "source": "GOOGLE_VOICE", "call_type": "THERAPIST_RECRUITING",
+    "account_key": "dana.whitfield@example.org", "owner_email": "priya@carematch.example",
+    "called_at": "2026-12-02T18:30:00Z", "duration_minutes": 22,
+    "transcript_text": "Rep: Thanks for making time. Therapist: Sure. I have twelve open slots and I want eight couples a week, evenings only. Headway fills my daytime. Rep: We pay every Friday. Therapist: Good. If I leave, who keeps the client? Rep: They can continue with you. Therapist: Do you sync with Outlook? Rep: Let me check. I will send the onboarding steps and we can set the profile to evenings only. Therapist: Text me at 415-555-0134."
+  },
+  "reply": {
+    "recap_bullets": [
+      "Wants 8 couples clients a week, evenings only, on top of a daytime Headway caseload.",
+      "Likes the Friday payout and asked who keeps the client if they leave.",
+      "Next step is the onboarding steps and a kickoff time."
+    ],
+    "objections": ["who keeps the client"],
+    "competitors": ["Headway"],
+    "feature_requests": ["Outlook calendar sync"],
+    "commitments_made": ["Send the onboarding steps", "Set the profile to evenings only"],
+    "unknown_flags": ["Date when Outlook sync might be available"],
+    "email_subject": "Next steps for your evening couples slots",
+    "email_body": "Hi Dana,\n\nThanks for walking me through your week. Here is what we covered:\n\n1. Couples sessions pay $125 each, every Friday by ACH, with a $0 platform fee.\n2. If you ever leave, your clients can continue with you at no charge to either side.\n3. Once you sign, we check your license, NPI and malpractice within 5 business days. The goal is a live profile by day 10.\n\nCalendar sync works with Google Calendar today. Outlook timing: [UNKNOWN — VERIFY BEFORE SENDING].\n\nHow many clients you see will depend on your open evenings and local demand, and CA couples is busy right now.\n\nCould you do a 15-minute kickoff this week? Send me two evenings that work.\n\nBest,\n[Your name]"
+  }
+}

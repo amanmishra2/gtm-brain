@@ -1,0 +1,24 @@
+{
+  "event": {
+    "event_type": "deal_closed_won", "account_key": "dana.whitfield@example.org", "display_name": "Dana Whitfield, LMFT",
+    "deal_id": "deal_5520", "agreement_signed": "2026-12-04", "target_go_live": "2026-12-14",
+    "recent_notes": "Signed the standard agreement. Evenings only. Uses Google Calendar for the practice and Outlook at home."
+  },
+  "reply": {
+    "commercial_snapshot": "Standard therapist agreement. Cash-pay couples clients, evenings only. Keeps Headway for daytime insurance clients.",
+    "promised_outcomes": ["Profile set to evenings only (call_7f31)", "Onboarding steps sent by sales (call_7f31)"],
+    "technical_setup": "Google Calendar for the practice. EHR: [UNKNOWN — CONFIRM ON KICKOFF]. License and malpractice check: [UNKNOWN — CONFIRM ON KICKOFF].",
+    "stakeholders": ["Dana Whitfield, LMFT: therapist and only contact"],
+    "watch_outs": [
+      "Wants 8 clients a week. That is a goal, not a promise. No volume was guaranteed.",
+      "Uses Outlook at home. Outlook sync is not live, so connect the Google Calendar."
+    ],
+    "launch_checklist_14d": [
+      "Day 0: send the welcome email and ask for license, NPI and malpractice documents",
+      "Business day 5: finish the license, NPI and malpractice checks",
+      "Day 10: calendar connected, test video call done, profile approved and live with evening slots only",
+      "14 days after going live: first booking check-in"
+    ],
+    "citations": ["context/product_and_matching.md", "playbooks/gtm_playbooks.md", "deal_5520", "call_7f31"]
+  }
+}

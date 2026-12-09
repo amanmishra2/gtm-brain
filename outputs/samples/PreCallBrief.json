@@ -1,0 +1,22 @@
+{
+  "event": {
+    "event_type": "meeting_booked", "account_key": "dana.whitfield@example.org", "display_name": "Dana Whitfield, LMFT",
+    "recent_notes": "Opened the payout guide twice. Cell is 415-555-0134. Wants evenings only."
+  },
+  "reply": {
+    "why_now_bullets": [
+      "Couples demand in CA is ahead of supply: 12 of 31 intakes went unmatched last week.",
+      "Opened the payout guide twice, so money is likely the first question.",
+      "Couples and anxiety, with 12 open slots a week, is a Tier 1 fit."
+    ],
+    "support_context": "No tickets yet. This is a new prospect with nothing to repair.",
+    "discovery_questions": [
+      "How many of your open slots do you want to keep for cash-pay clients?",
+      "What do you net per session after fees on clients who come from a directory?",
+      "Which evenings could you open in the first two weeks?"
+    ],
+    "competitor_watchouts": "Uses Headway. Position us as the place for cash-pay slots, not a replacement. Headway's $9.99 directory fee started in five states and CA was not one of them, so check before you mention it.",
+    "payout_note": "LMFT: $95 per individual session and $125 per couples session, $0 platform fee, paid every Friday.",
+    "citations": ["context/icp_and_personas.md", "context/pricing_and_economics.md", "playbooks/battlecards.md", "90210001"]
+  }
+}

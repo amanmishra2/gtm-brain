@@ -1,0 +1,7 @@
+[sqlfluff]
+dialect = postgres
+max_line_length = 120
+# ST06: column order follows the reader, not expression type.
+# AM04: SELECT * over a named view is intended in the BigQuery views.
+# RF04: `source` is a column name the call records already use.
+exclude_rules = ST06, AM04, RF04

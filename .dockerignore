@@ -1,0 +1,7 @@
+*
+!pyproject.toml
+!app
+!context
+!playbooks
+!prompts
+**/__pycache__

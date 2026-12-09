@@ -1,0 +1,24 @@
+{
+  "reply": {
+    "patient_friction_top3": [
+      "Video problems: 18 tickets, up 64%, in NY and CA. Engineering to review the error logs today.",
+      "Insurance questions: 14 tickets, up 8%, in TX and CA. Put the cash-pay and superbill note on the price screen.",
+      "Rematch requests: 9 tickets, down 25%, in CA. No action."
+    ],
+    "sales_objections_top3": [
+      "Wants insurance clients: 9 calls. Use the approved answer and offer to fill only their cash-pay slots.",
+      "Headway came up on 7 calls. Check which states have its directory fee before you quote it.",
+      "Who keeps the client: 5 calls. Lead with the rule that clients can continue at no charge."
+    ],
+    "liquidity_watchlist": [
+      "Supply-starved: CA couples, 61 hours median wait, 12 unmatched. Start a Clay sprint and trim ad spend.",
+      "Supply-starved: NY trauma and EMDR, 52 hours median wait, 7 unmatched."
+    ],
+    "proposed_diffs": [
+      {
+        "target_file": "playbooks/battlecards.md",
+        "diff_markdown": "+ - \"Who keeps my clients if I leave?\" Answer: \"They can continue with you at no charge to either side. We ask for 30 days' notice.\""
+      }
+    ]
+  }
+}

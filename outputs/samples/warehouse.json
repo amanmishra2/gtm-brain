@@ -1,0 +1,73 @@
+{
+  "note": "Synthetic rows in the shape of the brain_views and raw_clean tables. No real person or company.",
+  "accounts": [
+    {
+      "account_key": "dana.whitfield@example.org", "account_type": "THERAPIST_SUPPLY", "hubspot_record_id": "90210001",
+      "freshdesk_company_id": "48001", "display_name": "Dana Whitfield, LMFT", "owner_email": "priya@carematch.example",
+      "owner_slack_id": "U0PRIYA", "lifecycle_stage": "Screening", "icp_tier": "Tier 1", "competitor": "Headway",
+      "pause_outreach": false, "active_patients_30d": null, "avg_csat_30d": null, "app_errors_7d": 0, "tickets_30d": 0,
+      "tickets_24h": 0, "open_p1_count": 0, "top_support_themes": [], "should_pause_outreach": false,
+      "license_type": "LMFT", "licensed_states": "CA", "specialties": "couples,anxiety", "onboarding_status": "PROSPECT",
+      "go_live_date": null, "weekly_open_slots": 12, "completed_sessions_30d": null, "calendar_fill_rate_pct_30d": null,
+      "provider_late_cancel_pct_30d": null, "patient_rematch_pct_90d": null
+    },
+    {
+      "account_key": "marcus.bell@example.org", "account_type": "THERAPIST_SUPPLY", "hubspot_record_id": "90210002",
+      "freshdesk_company_id": "48002", "display_name": "Marcus Bell, PsyD", "owner_email": "priya@carematch.example",
+      "owner_slack_id": "U0PRIYA", "lifecycle_stage": "Live", "icp_tier": "Tier 1", "competitor": "",
+      "pause_outreach": false, "active_patients_30d": 14, "avg_csat_30d": 3.8, "app_errors_7d": 12, "tickets_30d": 5,
+      "tickets_24h": 2, "open_p1_count": 0, "top_support_themes": ["video_tech", "scheduling"],
+      "should_pause_outreach": false, "license_type": "PsyD", "licensed_states": "NY",
+      "specialties": "trauma and EMDR,anxiety", "onboarding_status": "LIVE", "go_live_date": "2026-06-15",
+      "weekly_open_slots": 12, "completed_sessions_30d": 38, "calendar_fill_rate_pct_30d": 73.9,
+      "provider_late_cancel_pct_30d": 2.4, "patient_rematch_pct_90d": 8.3
+    },
+    {
+      "account_key": "northgate.example", "account_type": "B2B_PARTNER", "hubspot_record_id": "90210003",
+      "freshdesk_company_id": "48003", "display_name": "Northgate Robotics", "owner_email": "luis@carematch.example",
+      "owner_slack_id": "U0LUIS", "lifecycle_stage": "Customer", "icp_tier": "Tier 2", "competitor": "",
+      "pause_outreach": false, "active_patients_30d": null, "avg_csat_30d": 2.2, "app_errors_7d": 0, "tickets_30d": 3,
+      "tickets_24h": 0, "open_p1_count": 1, "top_support_themes": ["billing_refund"], "should_pause_outreach": true
+    }
+  ],
+  "requesters": {
+    "alex.rivera@example.com": ["marcus.bell@example.org", "THERAPIST_SUPPLY", "NY", "trauma and EMDR"]
+  },
+  "liquidity": [
+    {
+      "state_code": "CA", "primary_specialty": "couples", "payment_type": "CASH_PAY", "intake_starts_7d": 31,
+      "booked_conversion_pct_7d": 45.2, "median_hours_to_first_session_7d": 61, "unmatched_patients_7d": 12
+    },
+    {
+      "state_code": "NY", "primary_specialty": "trauma and EMDR", "payment_type": "CASH_PAY", "intake_starts_7d": 24,
+      "booked_conversion_pct_7d": 54.2, "median_hours_to_first_session_7d": 52, "unmatched_patients_7d": 7
+    }
+  ],
+  "calls": [
+    {
+      "account_key": "dana.whitfield@example.org", "call_id": "call_7f31", "called_at": "2026-12-02T18:30:00Z",
+      "dlp_scrubbed_summary": "Wants 8 cash-pay couples clients a week, evenings only.\nLikes the Friday payout.\nRep agreed to send the onboarding steps.",
+      "objections_array": ["who keeps the client"],
+      "promised_items_array": ["send the onboarding steps", "evening-only profile"]
+    }
+  ],
+  "weekly_metrics": {
+    "period_start": "2026-11-30", "period_end": "2026-12-07",
+    "ticket_themes": [
+      {"ticket_type": "B2C_PATIENT", "theme_tag": "video_tech", "tickets_7d": 18, "tickets_prior_7d": 11, "change_pct": 64, "states": ["NY", "CA"]},
+      {"ticket_type": "B2C_PATIENT", "theme_tag": "insurance_question", "tickets_7d": 14, "tickets_prior_7d": 13, "change_pct": 8, "states": ["TX", "CA"]},
+      {"ticket_type": "B2C_PATIENT", "theme_tag": "rematch", "tickets_7d": 9, "tickets_prior_7d": 12, "change_pct": -25, "states": ["CA"]},
+      {"ticket_type": "THERAPIST_SUPPLY", "theme_tag": "calendar_sync", "tickets_7d": 6, "tickets_prior_7d": 5, "change_pct": 20, "states": ["NY"]}
+    ],
+    "call_signals": [
+      {"signal_type": "OBJECTION", "signal": "wants insurance clients", "calls_7d": 9},
+      {"signal_type": "COMPETITOR", "signal": "headway", "calls_7d": 7},
+      {"signal_type": "OBJECTION", "signal": "who keeps the client", "calls_7d": 5}
+    ],
+    "liquidity": [
+      {"state_code": "CA", "primary_specialty": "couples", "payment_type": "CASH_PAY", "intake_starts_7d": 31, "booked_conversion_pct_7d": 45.2, "median_hours_to_first_session_7d": 61, "unmatched_patients_7d": 12},
+      {"state_code": "NY", "primary_specialty": "trauma and EMDR", "payment_type": "CASH_PAY", "intake_starts_7d": 24, "booked_conversion_pct_7d": 54.2, "median_hours_to_first_session_7d": 52, "unmatched_patients_7d": 7}
+    ],
+    "health": {"assets_7d": 212, "outbound_blocks_7d": 1, "flagged_7d": 4, "approved_7d": 6, "rejected_7d": 1}
+  }
+}

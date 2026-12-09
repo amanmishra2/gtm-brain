@@ -1,0 +1,19 @@
+{
+  "event": {
+    "event_type": "ticket_created", "ticket_id": "30417", "priority": "High", "status": "Open",
+    "subject": "Video froze again",
+    "description_text": "Hi, this is Alex. My session froze twice tonight and we gave up after ten minutes. I was charged $145. Can I get that back? My number is 212-555-0177. DOB 04/12/1991.",
+    "requester_email": "alex.rivera@example.com", "csat_score": "", "created_at": "2026-12-07T01:12:00Z"
+  },
+  "reply": {
+    "ticket_type": "B2C_PATIENT",
+    "theme_tag": "video_tech",
+    "clinical_route_required": false,
+    "telemetry_alert": "12 app errors on this account in the last 7 days, so a platform fault is likely.",
+    "draft_reply": "Hi there,\n\nI'm sorry your session froze. That is frustrating, especially in the middle of a conversation that matters.\n\nWhen a session is lost to a fault on our side, you can choose a full refund or a free rebook. I'm checking your session record now and will confirm which applies. Refunds take 5 to 7 business days to reach your card.\n\nIf you would like to rebook, a current version of Chrome, Safari or Edge works best, with other video apps closed. If video fails again, your therapist can switch to phone audio.\n\nWhich would you prefer?",
+    "agent_checklist": [
+      "Confirm the session ended early and the charge went through.",
+      "Confirm the fault was on our side before you promise the refund."
+    ]
+  }
+}

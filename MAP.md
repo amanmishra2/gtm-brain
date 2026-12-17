@@ -1,0 +1,103 @@
+# Repository Map
+
+## Folders
+
+- `./` (7 files) — One reviewed source of go-to-market facts for marketing, sales and CX, and a service that turns those facts
+- `.github/workflows/` (2 files) — -
+- `app/` (15 files) — -
+- `architecture/` (3 files) — Architecture
+- `context/` (5 files) — Context: who we sell to and what we sell
+- `governance/` (2 files) — Governance: three gates
+- `market_memory/` (4 files) — Market memory: what happened
+- `ops/` (3 files) — Operations
+- `outputs/` (6 files) — Outputs
+- `outputs/samples/` (6 files) — -
+- `playbooks/` (4 files) — Playbooks: how we sell and what we never say
+- `prompts/` (6 files) — Prompts
+- `sql/` (1 files) — SQL
+- `sql/bigquery/` (4 files) — -
+- `sql/postgres/` (5 files) — -
+- `tests/` (7 files) — -
+
+## Files
+
+- `.dockerignore` (7L) — -
+- `.github/workflows/ci.yml` (48L) — -
+- `.github/workflows/deploy.yml` (64L) — Manual deploy to Cloud Run. See ops/README.md for the one-time setup.
+- `.gitignore` (9L) — -
+- `.sqlfluff` (7L) — -
+- `AGENTS.md` (32L) — AGENTS.md — gtm-brain
+- `Dockerfile` (16L) — -
+- `README.md` (129L) — One reviewed source of go-to-market facts for marketing, sales and CX, and a service that turns those facts
+- `app/__init__.py` (1L) — GTM Brain reference service.
+- `app/auth.py` (105L) — Request checks. Cloud Run accepts public traffic, so every route except /health must pass one of these.
+- `app/brain.py` (132L) — Runs one skill: load context, call Claude on Vertex AI, then apply Gate 1B and Gate 2.
+- `app/clients.py` (169L) — Small REST wrappers. What each one cannot do matters as much as what it can:
+- `app/config.py` (69L) — Settings read from the environment. In Cloud Run, every secret is mounted from Secret Manager.
+- `app/dlp.py` (153L) — Gate 1: fail-closed PHI scrubbing on the way in, and a PHI block on the way out.
+- `app/lookup.py` (72L) — Keyed-hash identity lookup inside the care perimeter.
+- `app/main.py` (105L) — FastAPI routes. Each one verifies the sender, then hands a typed event to app/workflows.py.
+- `app/models.py` (143L) — Webhook payloads and the JSON shapes Claude must return.
+- `app/offline.py` (189L) — Local stand-ins for every outside service, fed by the synthetic samples in outputs/samples/.
+- `app/render.py` (226L) — Turns data and model output into the cards people read.
+- `app/skills.py` (39L) — Loads a prompt file: its front matter picks the model tier, output schema and context files.
+- `app/store.py` (83L) — BigQuery reads and appends. Rows are only ever added, and the views in sql/bigquery/ pick the latest one.
+- `app/validator.py` (184L) — Gate 2 checks that need no model, plus the CI check for every Markdown file in the repo.
+- `app/workflows.py` (509L) — The five workflows, the crisis path, the outreach breaker and the Slack controls.
+- `architecture/README.md` (67L) — Architecture
+- `architecture/team_ux_and_slack_controls.md` (43L) — What each team sees
+- `architecture/workflows_and_interactions.md` (62L) — The five workflows
+- `context/README.md` (16L) — Context: who we sell to and what we sell
+- `context/icp_and_personas.md` (58L) — ICP, personas and marketplace focus
+- `context/positioning_and_value_prop.md` (40L) — Positioning, value propositions and voice
+- `context/pricing_and_economics.md` (52L) — Pricing, payment and marketplace economics
+- `context/product_and_matching.md` (61L) — Product scope and matching
+- `governance/README.md` (47L) — Governance: three gates
+- `governance/approval_gate_matrix.md` (18L) — Approval matrix
+- `market_memory/README.md` (12L) — Market memory: what happened
+- `market_memory/account_and_cohort_history.md` (44L) — Account and cohort cards
+- `market_memory/competitor_changelog.md` (10L) — Competitor changelog
+- `market_memory/win_loss_and_churn_taxonomy.md` (50L) — Win, loss, churn and ticket codes
+- `ops/README.md` (86L) — Operations
+- `ops/context_refresh_workshop.md` (22L) — Context refresh workshop
+- `ops/pre_merge_quality_checklist.md` (22L) — Pre-merge checklist
+- `outputs/README.md` (19L) — Outputs
+- `outputs/output_01_pre_call_brief.md` (35L) — Output 01: pre-call brief
+- `outputs/output_02_post_call_summary_and_draft.md` (52L) — Output 02: call note and follow-up draft
+- `outputs/output_03_closed_won_handoff_dossier.md` (36L) — Output 03: closed-won handoff
+- `outputs/output_04_freshdesk_triage_and_breaker.md` (49L) — Output 04: ticket triage and outreach pause
+- `outputs/output_05_weekly_marketplace_pulse.md` (29L) — Output 05: weekly marketplace pulse
+- `outputs/samples/ClosedWonHandoff.json` (24L) — -
+- `outputs/samples/PostCallOutput.json` (22L) — -
+- `outputs/samples/PreCallBrief.json` (22L) — -
+- `outputs/samples/TicketTriageOutput.json` (19L) — -
+- `outputs/samples/WeeklyMarketplacePulse.json` (24L) — -
+- `outputs/samples/warehouse.json` (73L) — -
+- `playbooks/README.md` (7L) — Playbooks: how we sell and what we never say
+- `playbooks/battlecards.md` (76L) — Competitive battlecards
+- `playbooks/gtm_playbooks.md` (36L) — Two-sided GTM playbooks
+- `playbooks/outbound_and_compliance_rules.md` (61L) — Outbound rules, red lines and the crisis protocol
+- `prompts/README.md` (22L) — Prompts
+- `prompts/skill_01_pre_call_brief.md` (31L) — Skill 01: pre-call brief
+- `prompts/skill_02_post_call_followup.md` (31L) — Skill 02: post-call notes and follow-up draft
+- `prompts/skill_03_closed_won_handoff.md` (29L) — Skill 03: closed-won handoff
+- `prompts/skill_04_ticket_concierge_triage.md` (31L) — Skill 04: ticket triage
+- `prompts/skill_05_weekly_marketplace_pulse.md` (30L) — Skill 05: weekly marketplace pulse
+- `pyproject.toml` (39L) — -
+- `sql/README.md` (61L) — SQL
+- `sql/bigquery/.sqlfluff` (2L) — -
+- `sql/bigquery/raw_clean_ddl.sql` (93L) — raw_clean: scrubbed signals, account mirror and the audit log.
+- `sql/bigquery/vw_marketplace_360.sql` (123L) — brain_views: joins the HubSpot mirror, scrubbed tickets and the live Cloud SQL aggregates.
+- `sql/bigquery/vw_weekly_pulse.sql` (65L) — The Monday digest reads these three views. Every count and change is computed here, never by the model.
+- `sql/postgres/resolve_account.sql` (59L) — Maps a requester's keyed email or phone hash to the account that owns the relationship.
+- `sql/postgres/roles_and_grants.sql` (25L) — Two least-privilege roles. Neither can read a table in the public schema. Run this file last.
+- `sql/postgres/vw_partner_metrics.sql` (38L) — B2B2C partner roll-up, one row per partner organization.
+- `sql/postgres/vw_patient_cohort_metrics.sql` (28L) — Patient demand by state, specialty and payment type over the last 7 days.
+- `sql/postgres/vw_provider_metrics.sql` (78L) — Therapist performance roll-up, one row per provider.
+- `tests/__init__.py` (0L) — nodesc
+- `tests/conftest.py` (25L) — nodesc
+- `tests/test_brain.py` (33L) — The Claude backend, with the SDK client replaced by a recorder.
+- `tests/test_docs.py` (67L) — The documents are inputs to the service, so they are tested like code.
+- `tests/test_phi_gates.py` (348L) — The safety tests: PHI in, PHI out, crisis bypass, claims, grounding. All data is synthetic.
+- `tests/test_routes.py` (278L) — Routes, request checks, the outreach breaker and the Slack controls.
+- `tests/test_sql_views.py` (194L) — Applies sql/postgres/ to a real Postgres and checks the numbers.

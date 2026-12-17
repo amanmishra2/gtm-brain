@@ -6,6 +6,15 @@ Patient data is the hard part. Every ticket, call and CRM note is scrubbed befor
 
 This repo is a runnable reference version with a sample company, CareMatch. [What is real and what is sample](#what-is-real-and-what-is-sample) says which is which.
 
+## Summary
+
+- One reviewed source of go-to-market facts for marketing, sales and CX, and a service that turns those facts
+  into briefs, drafts and alerts.
+- Built at a two-sided mental health marketplace, where asset creation time fell 30%.
+- Patient data is scrubbed before Claude sees it, every reply is checked before a person sees it, and nothing goes
+  to a customer unless a person sends it.
+- This repo is a runnable reference version with a sample company, CareMatch.
+
 ```mermaid
 flowchart LR
     T[Freshdesk tickets and CX calls] --> C{Crisis language?}

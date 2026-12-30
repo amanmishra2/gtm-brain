@@ -4,16 +4,30 @@
 
 On a 10–15 person commercial healthcare team, team members operate across overlapping sales, marketing, and customer operations responsibilities. The GTM Brain operates natively within their existing communications toolset:
 
-```text
-+======================================================================================+
-|                  ZERO-UI OPERATIONAL SURFACES & INTERACTION TOUCHPOINTS              |
-+======================================================================================+
+```mermaid
+flowchart TB
+    subgraph Surfaces["Zero-UI Operational Surfaces & Interaction Touchpoints"]
+        subgraph Sales["Sales Operator"]
+            S1["HubSpot Pinned Notes"]
+            S2["Slack #gtm-alerts Cards"]
+            S3["Staged Gmail Drafts"]
+            S4["Google Voice Telephony"]
+        end
 
-  SALES OPERATOR               MARKETING OPERATOR            CX / SUPPORT OPERATOR
-  * HubSpot Pinned Notes       * Slack #gtm-weekly Digest    * Freshdesk Private Notes
-  * Slack #gtm-alerts Cards    * HubSpot Suppression Filters * Internal Company App
-  * Staged Gmail Drafts        * GitHub /context/*.md Edits  * Slack Outreach Controls
-  * Google Voice Telephony     * Clay B2B Enrichment Rules   * Twilio Telephony Rails
+        subgraph Marketing["Marketing Operator"]
+            M1["Slack #gtm-weekly Digest"]
+            M2["HubSpot Suppression Filters"]
+            M3["GitHub /context/*.md Edits"]
+            M4["Clay B2B Enrichment Rules"]
+        end
+
+        subgraph CX["CX / Support Operator"]
+            X1["Freshdesk Private Notes"]
+            X2["Internal Company App"]
+            X3["Slack Outreach Controls"]
+            X4["Twilio Telephony Rails"]
+        end
+    end
 ```
 
 ### Functional Team Operational Profiles
@@ -62,24 +76,23 @@ To prevent communication fatigue, team collaboration is concentrated in two dedi
 - `#gtm-alerts`: Real-time operational cards requiring attention or providing scheduled context (pre-call briefs, handoffs, outreach alerts, validation failures).
 - `#gtm-weekly`: Scheduled analytical distributions (the Monday 8:00 AM VoC Digest and system health audits).
 
-```text
-+======================================================================================+
-|                            SLACK CONTROL & COMMAND MATRIX                            |
-+======================================================================================+
+```mermaid
+flowchart LR
+    subgraph Slash["Slash Commands (Pull Interaction)"]
+        C1["/brief partner_domain"] --> A1["Triggers instantaneous Pre-Call Partner Brief"]
+        C2["/draft domain instructions"] --> A2["Injects staged email draft into user's Gmail"]
+        C3["/pause partner_domain reason"] --> A3["Manually halts commercial outreach in HubSpot"]
+        C4["/resume partner_domain"] --> A4["Clears outreach hold and logs audit entry"]
+    end
 
-  SLASH COMMANDS (Pull Interaction)
-  * /brief [partner_domain]           ──> Triggers instantaneous Pre-Call Partner Brief
-  * /draft [domain] [instructions]    ──> Injects staged email draft into user's Gmail
-  * /pause [partner_domain] [reason]  ──> Manually halts commercial outreach in HubSpot
-  * /resume [partner_domain]          ──> Clears outreach hold and logs audit entry
-
-  INTERACTIVE BUTTON CONTROLS (Push Interaction)
-  * [ Approve & Push to Freshdesk ]   ──> Promotes Closed-Won Dossier to Support System
-  * [ Edit in Slack Modal ]           ──> Opens modal to adjust dossier before syncing
-  * [ Reject & Regenerate ]           ──> Discards dossier and triggers model rerun
-  * [ Keep Outreach Paused ]          ──> Maintains commercial outreach suppression
-  * [ Override & Resume Outreach ]    ──> Clears outreach hold directly from alert card
-  * [ 👍 Helpful ] / [ 👎 Flag Issue ] ──> Logs binary audit rating to BigQuery table
+    subgraph Buttons["Interactive Button Controls (Push Interaction)"]
+        B1["Approve & Push to Freshdesk"] --> R1["Promotes Closed-Won Dossier to Support System"]
+        B2["Edit in Slack Modal"] --> R2["Opens modal to adjust dossier before syncing"]
+        B3["Reject & Regenerate"] --> R3["Discards dossier and triggers model rerun"]
+        B4["Keep Outreach Paused"] --> R4["Maintains commercial outreach suppression"]
+        B5["Override & Resume Outreach"] --> R5["Clears outreach hold directly from alert card"]
+        B6["Helpful / Flag Issue"] --> R6["Logs binary audit rating to BigQuery table"]
+    end
 ```
 
 ### Slash Command Execution Contracts

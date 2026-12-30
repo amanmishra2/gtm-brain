@@ -1,76 +1,37 @@
 # Tab 6: All Approval Gates, Safety Controls & Failure Handling
 
-## 6.1 The 3-Gate Lean Validation Pipeline Diagram (ASCII + Mermaid)
+## 6.1 The 3-Gate Validation Pipeline Diagram
 
 Every automated insight, brief, handoff dossier, and drafted communication flows through three deterministic validation gates before reaching a team member or storage layer:
 
-```text
-[ Trigger Event: HubSpot / Freshdesk / Twilio / Voice / Slack / Cron ]
-                                 |
-                                 v
-+----------------------------------------------------------------------+
-| GATE 1A (AUTOMATED — INBOUND): CLOUD DLP PHI SCRUBBER                |
-| * Strips 18 HIPAA Safe Harbor identifiers from tickets/calls/notes   |
-| * Ignores attachments; maps B2C patient -> partner_domain via hash   |
-| * FAIL (DLP API error or unparseable) -> HARD STOP + Log Error       |
-+--------------------------------+-------------------------------------+
-                                 | PASS (Clean Input)
-                                 v
-        [ Claude on Vertex AI (GCP BAA + ZDR) + GitHub /context ]
-                                 |
-                                 v
-+----------------------------------------------------------------------+
-| GATE 1B (AUTOMATED — OUTBOUND): CLOUD DLP OUTPUT FIREWALL            |
-| * Scans 100% of Claude output for any leaked PHI / PII / secrets     |
-| * FAIL (Any PHI match) -> HARD BLOCK (Do NOT post) + Alert #gtm-alerts|
-+--------------------------------+-------------------------------------+
-                                 | PASS (Zero PHI)
-                                 v
-+----------------------------------------------------------------------+
-| GATE 2 (AUTOMATED): GROUNDING, CITATION & CLINICAL CLAIMS CHECK      |
-| * JSON Schema valid? Numbers match vw_partner_360? Citations real?   |
-| * Scans against GitHub context/rules_and_claims.md ("Never Say" list)|
-| * Checks for clinical emergency keywords (suicide, chest pain, etc.) |
-| * FAIL -> Auto-Retry once with stricter prompt -> Else Raw Fallback  |
-+--------------------------------+-------------------------------------+
-                                 | PASS (Grounded & Compliant)
-                                 v
-+----------------------------------------------------------------------+
-| GATE 3 (HUMAN-IN-THE-LOOP): RISK-TIERED APPROVAL ROUTER              |
-| * TIER 1 (Internal Read-Only)  -> Auto-Post + Slack [👍/👎] Audit    |
-| * TIER 2 (External / Handoff)  -> Draft-Only OR 1-Click Slack Approve|
-| * TIER 3 (System Truth/Code)   -> GitHub PR (1 Peer Approval + CI)   |
-+----------------------------------------------------------------------+
-```
-
 ```mermaid
 flowchart TD
-    Trigger([Trigger: Webhook / Slash / Cron]) --> Gate1A{Gate 1A: Inbound DLP\n18 HIPAA Identifiers}
-    
-    Gate1A -- PHI Detected --> Scrub[Mask Identifiers via Surrogate Tokens]
-    Gate1A -- Clean Payload --> ContextLoad[Load GitHub Context & Prompts]
-    Gate1A -- DLP API Error --> FailClosed1[HARD STOP: Fail Closed & Log Error]
-    
+    Trigger(["Trigger: Webhook / Slash / Cron"]) --> Gate1A{"Gate 1A (Inbound DLP)\n18 HIPAA Safe Harbor Identifiers\nDrop attachments + Hash Lookup"}
+
+    Gate1A -- "PHI Detected" --> Scrub["Mask Identifiers via Surrogate Tokens"]
+    Gate1A -- "Clean Payload" --> ContextLoad["Load GitHub /context & /prompts"]
+    Gate1A -- "DLP API Error" --> FailClosed1["HARD STOP: Fail Closed & Log Error"]
+
     Scrub --> ContextLoad
-    ContextLoad --> Inference[Claude 3.5 on Vertex AI\nBAA Active + Zero Data Retention]
-    
-    Inference --> Gate1B{Gate 1B: Outbound DLP\nScan Output Text}
-    Gate1B -- Any PHI Match --> HardBlock[HARD BLOCK: Suppress Delivery & Alert Admin]
-    Gate1B -- Clear --> Gate2{Gate 2: Verification Engine\nGrounding & Claims Check}
-    
-    Gate2 -- Schema Error / Hallucinated Metric / Prohibited Claim --> Retry{Retry Count < 1?}
-    Retry -- Yes --> Inference
-    Retry -- No --> Fallback[Fallback: Output Raw BigQuery Fact Card]
-    
-    Gate2 -- Grounding & Claims Verified --> Gate3[Gate 3: Risk-Tiered Approval Router]
-    
-    Gate3 -->|Tier 1: Internal Intelligence| AutoPublish[Auto-Publish to Slack / HubSpot\nEnable Inline Feedback Buttons]
-    Gate3 -->|Tier 2: External / Operational| StagedWorkflow{Execution Target}
-    Gate3 -->|Tier 3: Context / Prompts / Logic| GitHubPR[Require GitHub PR + 1 Peer Approval]
-    
-    StagedWorkflow -->|Email Follow-Up| GmailDraft[Stage in Personal Gmail Drafts Folder]
-    StagedWorkflow -->|Freshdesk Support| FDPrivateNote[Post Internal Yellow Private Note]
-    StagedWorkflow -->|Closed-Won Handoff| SlackApprove[Post Card with 1-Click Approval Buttons]
+    ContextLoad --> Inference["Claude 3.5 on Vertex AI\nBAA Active + Zero Data Retention"]
+
+    Inference --> Gate1B{"Gate 1B (Outbound DLP)\nScan 100% of Output Text"}
+    Gate1B -- "Any PHI Match" --> HardBlock["HARD BLOCK: Suppress Delivery & Alert #gtm-alerts"]
+    Gate1B -- "Clear (Zero PHI)" --> Gate2{"Gate 2 (Automated Verification)\nJSON Schema, vw_partner_360 Grounding,\nrules_and_claims.md & Emergency Check"}
+
+    Gate2 -- "Schema Error / Hallucinated Metric / Prohibited Claim" --> Retry{"Retry Count < 1?"}
+    Retry -- "Yes" --> Inference
+    Retry -- "No" --> Fallback["Fallback: Output Raw BigQuery Fact Card"]
+
+    Gate2 -- "Grounded & Compliant" --> Gate3["Gate 3 (Human-in-the-Loop)\nRisk-Tiered Approval Router"]
+
+    Gate3 -->|"Tier 1: Internal Read-Only"| AutoPublish["Auto-Publish to Slack / HubSpot\nEnable Inline Feedback Buttons"]
+    Gate3 -->|"Tier 2: External / Operational"| StagedWorkflow{"Execution Target"}
+    Gate3 -->|"Tier 3: Context / Prompts / Logic"| GitHubPR["Require GitHub PR + 1 Peer Approval + CI"]
+
+    StagedWorkflow -->|"Email Follow-Up"| GmailDraft["Stage in Personal Gmail Drafts Folder"]
+    StagedWorkflow -->|"Freshdesk Support"| FDPrivateNote["Post Internal Yellow Private Note"]
+    StagedWorkflow -->|"Closed-Won Handoff"| SlackApprove["Post Card with 1-Click Approval Buttons"]
 ```
 
 ---

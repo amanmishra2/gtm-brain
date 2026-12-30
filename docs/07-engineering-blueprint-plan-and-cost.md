@@ -51,28 +51,31 @@ gtm-brain/
 
 ---
 
-## 7.2 10-Day Lean Build Sprint Plan (1 Technical Builder)
+## 7.2 10-Day Build Sprint Plan (1 Technical Builder)
 
 A structured 10-day implementation plan for a single technical founder or engineer:
 
-```text
-+======================================================================================+
-|                   10-DAY LEAN GTM BRAIN IMPLEMENTATION SCHEDULE                      |
-+======================================================================================+
+```mermaid
+flowchart TB
+    subgraph Week1["Week 1: Data Perimeter, Firewall & Core Engine"]
+        D1["Day 1: Cloud SQL analytics view + BigQuery raw_clean DDL + Federated Connection"]
+        D2["Day 2: Cloud DLP client (dlp.py) + Patient hash lookup (lookup.py) + Pytest gates"]
+        D3["Day 3: GitHub repository setup + /context/*.md initialization + Vertex AI client"]
+        D4["Day 4: Cloud Run service deployment (main.py) + CI/CD deploy pipeline"]
+        D5["Day 5: Workflow 4 (Freshdesk Triage) + Circuit Breaker sync to HubSpot properties"]
+        D1 --> D2 --> D3 --> D4 --> D5
+    end
 
-  WEEK 1: DATA PERIMETER, FIREWALL & CORE ENGINE
-  * Day 1: Cloud SQL analytics view + BigQuery raw_clean DDL + Federated Connection.
-  * Day 2: Cloud DLP client (dlp.py) + Patient hash lookup (lookup.py) + Pytest gates.
-  * Day 3: GitHub repository setup + /context/*.md initialization + Vertex AI client.
-  * Day 4: Cloud Run service deployment (main.py) + CI/CD deploy pipeline.
-  * Day 5: Workflow 4 (Freshdesk Triage) + Circuit Breaker sync to HubSpot properties.
+    subgraph Week2["Week 2: Workflows, Automation & Production Hardening"]
+        D6["Day 6: Workflow 3 (Closed-Won Handoff) + Slack interactive approval card"]
+        D7["Day 7: Workflow 1 (Pre-Call Partner Briefs) + HubSpot Pinned Notes integration"]
+        D8["Day 8: Workflow 2 (Post-Call Summaries) + Google Workspace Gmail Drafts API"]
+        D9["Day 9: Workflow 5 (Weekly VoC Pulse) + Cloud Scheduler cron automation"]
+        D10["Day 10: 10-case synthetic validation testing + 10–15 person team onboarding"]
+        D6 --> D7 --> D8 --> D9 --> D10
+    end
 
-  WEEK 2: WORKFLOWS, AUTOMATION & PRODUCTION HARDENING
-  * Day 6: Workflow 3 (Closed-Won Handoff) + Slack interactive approval card.
-  * Day 7: Workflow 1 (Pre-Call Partner Briefs) + HubSpot Pinned Notes integration.
-  * Day 8: Workflow 2 (Post-Call Summaries) + Google Workspace Gmail Drafts API integration.
-  * Day 9: Workflow 5 (Weekly VoC Pulse) + Cloud Scheduler cron automation.
-  * Day 10: 10-case synthetic validation testing + 10–15 person team operational onboarding.
+    D5 --> D6
 ```
 
 ### Daily Sprint Milestones
@@ -117,7 +120,7 @@ A structured 10-day implementation plan for a single technical founder or engine
 
 ## 7.3 Realistic Monthly Operating Cost & Maintenance Budget
 
-Because Lean v2 relies entirely on the team's existing software stack and serverless Google Cloud services, incremental software expenditures are eliminated:
+Because GTM Brain v2 relies entirely on the team's existing software stack and serverless Google Cloud services, incremental software expenditures are eliminated:
 
 ### Monthly Infrastructure & Operational Run-Rate
 

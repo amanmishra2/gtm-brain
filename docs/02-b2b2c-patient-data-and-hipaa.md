@@ -1,40 +1,39 @@
-# Tab 2: B2B2C Patient Data & Lean HIPAA Architecture
+# Tab 2: B2B2C Patient Data & HIPAA Architecture
 
 ## 2.1 The Two Ironclad B2B2C Rules (Roll-Up & Scrub)
 
 Operating a B2B2C healthcare model requires selling enterprise contracts to B2B healthcare organizations (health systems, multi-site physician practices, accountable care organizations, employers) while directly servicing their B2C patient populations via software and support desks. The operational friction this creates is acute: commercial growth personnel require visibility into account health, product adoption, and systemic support blockers, yet they must remain completely segregated from Protected Health Information (PHI).
 
-```text
-+======================================================================================+
-|                         B2B2C DUAL-PERIMETER BOUNDARY MODEL                          |
-+======================================================================================+
+```mermaid
+flowchart TB
+    subgraph Care["B2C Patient / Care Perimeter (PHI Allowed)"]
+        C1["End-Patients submitting support tickets"]
+        C2["Direct SMS & Inbound Voice calls"]
+        C3["Internal Clinical App & Core Cloud SQL DB"]
+        C4["Unredacted Clinical Transcripts & Tickets"]
+    end
 
-  [ B2C PATIENT / CARE PERIMETER ]                 [ B2B COMMERCIAL / GTM PERIMETER ]
-  * End-Patients submitting support tickets        * 10–15 Person Team (Sales, Marketing, CX)
-  * Direct SMS / Inbound Voice calls               * HubSpot CRM (Accounts, Deals, Pipelines)
-  * Internal Clinical App & Core DB                * Slack Channels (#gtm-alerts, #gtm-weekly)
-  * Unredacted Clinical Transcripts / Tickets      * Staged Commercial Follow-Up Gmail Drafts
-  
-                       |                                          ^
-                       | (Incoming Data)                          | (Clean Context)
-                       v                                          |
-  +----------------------------------------------------------------------------------+
-  |                        THE TWO IRONCLAD STRUCTURAL RULES                         |
-  |                                                                                  |
-  |  RULE 1: THE ROLL-UP RULE (Structured Relational Data)                           |
-  |  * Cloud SQL PostgreSQL exposes ONLY `analytics.vw_partner_metrics`              |
-  |  * Enforces `COUNT(DISTINCT patient_id) >= 5` k-anonymity cohort threshold       |
-  |  * Read-only role `bq_gtm_readonly` has zero table-level permissions             |
-  |                                                                                  |
-  |  RULE 2: THE SCRUB RULE (Unstructured Text & Telephony)                          |
-  |  * Cloud Run intercepts 100% of Freshdesk tickets, Twilio SMS, Voice transcripts |
-  |  * Google Cloud DLP de-identifies all 18 Safe Harbor identifiers into tokens     |
-  |  * Attachments dropped instantly; raw payload discarded from memory              |
-  +----------------------------------------------------------------------------------+
-                       |                                          ^
-                       | (Scrubbed Structured Tables)             | (Scrubbed Prompts)
-                       v                                          |
-  [ BIGQUERY: `raw_clean` & `brain_views` ] ──> [ VERTEX AI: CLAUDE 3.5 BAA ]
+    subgraph Rules["The Two Ironclad Structural Rules"]
+        R1["RULE 1: THE ROLL-UP RULE (Structured Data)\n• Cloud SQL exposes ONLY analytics.vw_partner_metrics\n• Enforces COUNT(DISTINCT patient_id) >= 5 k-anonymity\n• Read-only role bq_gtm_readonly has zero table access"]
+        R2["RULE 2: THE SCRUB RULE (Unstructured Text & Telephony)\n• Cloud Run intercepts 100% of Freshdesk, Twilio & Voice payloads\n• Google Cloud DLP masks all 18 HIPAA Safe Harbor identifiers\n• Attachments dropped instantly; raw payload discarded from memory"]
+    end
+
+    subgraph Core["De-Identified Analytics & Inference"]
+        BQ[("BigQuery: raw_clean & brain_views")]
+        Vertex["Vertex AI: Claude 3.5 (BAA + ZDR)"]
+        BQ --> Vertex
+    end
+
+    subgraph Commercial["B2B Commercial / GTM Perimeter (Zero Raw PHI)"]
+        G1["10–15 Person Team (Sales, Marketing, CX)"]
+        G2["HubSpot CRM (Accounts, Deals, Pipelines)"]
+        G3["Slack Channels (#gtm-alerts, #gtm-weekly)"]
+        G4["Staged Commercial Follow-Up Gmail Drafts"]
+    end
+
+    Care -->|Incoming Structured & Unstructured Data| Rules
+    Rules -->|Scrubbed Tables & Aggregate Views| Core
+    Core -->|Clean Outbound Context| Commercial
 ```
 
 ### Rule 1: The Roll-Up Rule (Structured Data Flow: Cloud SQL to BigQuery)
@@ -272,59 +271,39 @@ When an end-patient reaches out via an unstructured channel (e.g., submitting a 
 
 To bridge this identity gap without exposing PHI to the GTM Brain, Cloud Run executes an isolated hash-lookup sequence:
 
-```text
-[ Inbound B2C Interaction: Ticket / Call / SMS ]
-                      |
-                      | Payload contains requester personal email or phone
-                      v
-+-----------------------------------------------------------------------------+
-| STEP 1: CLOUD RUN MEMORY INGESTION                                          |
-| * Extract raw email/phone into transient memory. Do not write to disk.     |
-| * Compute cryptographic hash: SHA256(lowercase(email)) or E.164 phone.     |
-+-------------------------------------+---------------------------------------+
-                                      |
-                                      | Database lookup query
-                                      v
-+-----------------------------------------------------------------------------+
-| STEP 2: LOOKUP QUERY AGAINST CARE PERIMETER DATABASE                        |
-| Execute via read-only SQL function running in GCP Cloud SQL:               |
-|                                                                             |
-| SELECT o.partner_domain, o.partner_id                                       |
-| FROM public.patients p                                                      |
-| JOIN public.organizations o ON o.partner_id = p.partner_id                  |
-| WHERE p.email_hash = digest(LOWER($1), 'sha256')                            |
-|    OR p.phone_hash = digest($2, 'sha256')                                   |
-| LIMIT 1;                                                                    |
-+-------------------------------------+---------------------------------------+
-                                      |
-                                      | Returns: { partner_domain: "harborcare.org" }
-                                      v
-+-----------------------------------------------------------------------------+
-| STEP 3: VOLATILE MEMORY PURGE & INBOUND DLP EXECUTION                       |
-| * Store retrieved `partner_domain` on the payload record.                   |
-| * Immediately discard raw email, phone number, and patient identity hash.   |
-| * Pass message body through Google Cloud DLP (`app/dlp.py`).                |
-| * Mask all 18 HIPAA Safe Harbor entities with surrogate tokens.             |
-| * Set `ticket_type = 'B2C_PATIENT'`.                                        |
-+-------------------------------------+---------------------------------------+
-                                      |
-                                      | Emits de-identified, partner-attributed record
-                                      v
-+-----------------------------------------------------------------------------+
-| STEP 4: BIGQUERY PERSISTENCE & GTM SURFACING                                |
-| Persist directly into `raw_clean.freshdesk_tickets_clean`:                  |
-| {                                                                           |
-|   "ticket_id": "84920",                                                     |
-|   "partner_domain": "harborcare.org",                                       |
-|   "ticket_type": "B2C_PATIENT",                                             |
-|   "dlp_scrubbed_summary": "Patient cannot reset password on portal..."      |
-| }                                                                           |
-|                                                                             |
-| GTM Outcome: Team observes "Harbor Care has an influx of authentication     |
-| issues" without knowing Sarah Jenkins' identity or medical history.         |
-+-----------------------------------------------------------------------------+
+```mermaid
+flowchart TD
+    Inbound["Inbound B2C Interaction (Ticket / Call / SMS)\nContains requester personal email or phone"]
+    Step1["Step 1: Cloud Run Memory Ingestion\n• Extract raw email/phone into transient memory (never written to disk)\n• Compute SHA-256 hash of lowercase email or E.164 phone"]
+    Step2["Step 2: Care Perimeter Lookup Query\n• Run read-only SQL lookup in GCP Cloud SQL\n• Match email_hash or phone_hash against public.patients\n• Returns ONLY partner_domain (e.g., harborcare.org)"]
+    Step3["Step 3: Volatile Memory Purge & Inbound DLP\n• Attach partner_domain to payload record\n• Immediately discard raw email, phone, and patient hash\n• Pass body through Google Cloud DLP (app/dlp.py) to mask 18 Safe Harbor IDs\n• Set ticket_type = B2C_PATIENT"]
+    Step4["Step 4: BigQuery Persistence & GTM Surfacing\n• Persist de-identified record into raw_clean.freshdesk_tickets_clean\n• GTM team sees Harbor Care authentication friction without patient identity or medical history"]
+
+    Inbound --> Step1 --> Step2 --> Step3 --> Step4
+```
+
+### Care-Perimeter Hash Lookup Query (Step 2)
+
+```sql
+SELECT o.partner_domain, o.partner_id
+FROM public.patients p
+JOIN public.organizations o ON o.partner_id = p.partner_id
+WHERE p.email_hash = digest(LOWER($1), 'sha256')
+   OR p.phone_hash = digest($2, 'sha256')
+LIMIT 1;
+```
+
+### De-Identified BigQuery Record Example (Step 4)
+
+```json
+{
+  "ticket_id": "84920",
+  "partner_domain": "harborcare.org",
+  "ticket_type": "B2C_PATIENT",
+  "dlp_scrubbed_summary": "Patient cannot reset password on portal..."
+}
 ```
 
 ---
 
-[Previous: Tab 1 — Lean Philosophy & Single-Brain Architecture](01-lean-philosophy-and-architecture.md) | [Back to README](../README.md) | [Next: Tab 3 — The 5 Core Closed-Loop Workflows & System Interactions](03-core-workflows-and-interactions.md)
+[Previous: Tab 1 — Single-Brain Architecture](01-architecture.md) | [Back to README](../README.md) | [Next: Tab 3 — The 5 Core Closed-Loop Workflows & System Interactions](03-core-workflows-and-interactions.md)

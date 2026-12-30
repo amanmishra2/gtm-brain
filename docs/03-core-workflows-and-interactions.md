@@ -1,6 +1,6 @@
 # Tab 3: The 5 Core Closed-Loop Workflows & System Interactions
 
-## 3.1 Lean 14-Tool Interaction Map (12 Essential Flows Only)
+## 3.1 14-Tool Interaction Map (12 Essential Flows Only)
 
 Every interaction across the system maps to one of twelve explicit, authenticated data pathways:
 
@@ -23,22 +23,32 @@ Every interaction across the system maps to one of twelve explicit, authenticate
 
 ## 3.2 End-to-End Flow Diagrams for All 5 Workflows
 
-```text
-Workflow 1: Pre-Call Brief
-HubSpot /slack brief ──> Cloud Run ──> Read vw_partner_360 ──> Claude on Vertex ──> Slack & HubSpot Note
+### Workflow Overview Map
 
-Workflow 2: Post-Call Memory
-Voice/Twilio Call ──> Speech-to-Text ──> Cloud DLP ──> Claude Summary ──> HubSpot Note & Gmail Draft
+```mermaid
+flowchart LR
+    subgraph W1["Workflow 1: Pre-Call Brief"]
+        W1A["HubSpot / Slack /brief"] --> W1B["Cloud Run"] --> W1C["Read vw_partner_360"] --> W1D["Claude on Vertex AI"] --> W1E["Slack Card & HubSpot Note"]
+    end
 
-Workflow 3: Closed-Won Handoff
-HubSpot Deal Won ──> Cloud Run ──> Assemble Dossier ──> Slack Card ──> [AE Clicks Approve] ──> Freshdesk Note
+    subgraph W2["Workflow 2: Post-Call Memory"]
+        W2A["Voice / Twilio Call"] --> W2B["Speech-to-Text"] --> W2C["Cloud DLP"] --> W2D["Claude Summary"] --> W2E["HubSpot Note & Gmail Draft"]
+    end
 
-Workflow 4: Support Circuit Breaker
-Freshdesk Ticket ──> Cloud DLP ──> Triage Analysis ──> P1 / Spike Detected ──> Set HubSpot Pause = TRUE
+    subgraph W3["Workflow 3: Closed-Won Handoff"]
+        W3A["HubSpot Deal Won"] --> W3B["Cloud Run"] --> W3C["Assemble Dossier"] --> W3D["Slack Approval Card"] --> W3E["AE Clicks Approve"] --> W3F["Freshdesk Note"]
+    end
 
-Workflow 5: Weekly VoC Pulse
-Cloud Scheduler ──> Cloud Run ──> Aggregate 7d BigQuery ──> Claude Synthesis ──> Post Slack Monday 8 AM
+    subgraph W4["Workflow 4: Support Circuit Breaker"]
+        W4A["Freshdesk Ticket"] --> W4B["Cloud DLP"] --> W4C["Triage Analysis"] --> W4D["P1 / Spike Detected"] --> W4E["Set HubSpot Pause = TRUE"]
+    end
+
+    subgraph W5["Workflow 5: Weekly VoC Pulse"]
+        W5A["Cloud Scheduler"] --> W5B["Cloud Run"] --> W5C["Aggregate 7d BigQuery"] --> W5D["Claude Synthesis"] --> W5E["Post Slack Monday 8 AM"]
+    end
 ```
+
+### Detailed Sequence Diagram
 
 ```mermaid
 sequenceDiagram
@@ -128,4 +138,4 @@ sequenceDiagram
 
 ---
 
-[Previous: Tab 2 — B2B2C Patient Data & Lean HIPAA Architecture](02-b2b2c-patient-data-and-hipaa.md) | [Back to README](../README.md) | [Next: Tab 4 — Exact System Outputs (Full-Fidelity Templates & Examples)](04-system-outputs-and-templates.md)
+[Previous: Tab 2 — B2B2C Patient Data & HIPAA Architecture](02-b2b2c-patient-data-and-hipaa.md) | [Back to README](../README.md) | [Next: Tab 4 — Exact System Outputs (Full-Fidelity Templates & Examples)](04-system-outputs-and-templates.md)

@@ -92,6 +92,65 @@ Synced by Cloud Run (real-time on circuit-breaker events and nightly via `POST /
   - `Tier 2` (4–9 multi-site specialty locations) → Mid-market AE queue.
   - `< 4 locations` → Automated Marketing nurture (subject to `gtm_pause_outreach != TRUE`).
 
+### Data & CRM Lineage Map
+
+Every commercial, telemetry, and support record joins deterministically on `partner_domain` inside `brain_views.vw_partner_360`:
+
+```mermaid
+erDiagram
+    CLAY_ENRICHMENT ||--|| HUBSPOT_ACCOUNTS : "enriches via partner_domain"
+    HUBSPOT_ACCOUNTS ||--o{ FRESHDESK_TICKETS_CLEAN : "partner_domain"
+    HUBSPOT_ACCOUNTS ||--o{ CALLS_CLEAN : "partner_domain"
+    HUBSPOT_ACCOUNTS ||--o| PG_VW_PARTNER_METRICS : "federated join on partner_domain"
+    HUBSPOT_ACCOUNTS ||--o{ ASSET_AUDIT_LOG : "partner_domain"
+
+    CLAY_ENRICHMENT {
+        string partner_domain PK
+        int location_count
+        string ehr_stack
+        string icp_tier
+    }
+
+    HUBSPOT_ACCOUNTS {
+        string partner_domain PK
+        string hubspot_company_id UK
+        string lifecycle_stage
+        numeric arr
+        boolean gtm_pause_outreach
+        string gtm_health_status
+    }
+
+    PG_VW_PARTNER_METRICS {
+        string partner_domain PK
+        int active_patients_30d "k >= 5 floor"
+        float patient_activation_pct
+        int app_errors_7d
+    }
+
+    FRESHDESK_TICKETS_CLEAN {
+        string ticket_id PK
+        string partner_domain FK
+        string ticket_type "B2C_PATIENT | B2B_PARTNER"
+        string priority
+        int csat_score
+    }
+
+    CALLS_CLEAN {
+        string call_id PK
+        string partner_domain FK
+        string source "GOOGLE_VOICE | TWILIO"
+        string call_type "SALES | CX"
+    }
+
+    ASSET_AUDIT_LOG {
+        string asset_id PK
+        string partner_domain FK
+        string workflow_name
+        boolean outbound_dlp_pass
+        string human_gate_status
+    }
+```
+
 ---
 
 ## 1.4 Role of All 14 Existing Tools

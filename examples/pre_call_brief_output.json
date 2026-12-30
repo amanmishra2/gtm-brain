@@ -1,0 +1,26 @@
+{
+  "partner_name": "Harbor Care Clinics",
+  "partner_domain": "harborcare.org",
+  "outreach_status": "CLEAR",
+  "commercial_signals": [
+    "Added 3 new regional clinic locations in Q3 (Clay enrichment).",
+    "2 VP Clinical Ops and 1 IT Security lead opened security docs 11 times in 72h (HubSpot).",
+    "Incumbent vendor contract expires in 45 days."
+  ],
+  "patient_telemetry_summary": "Sandbox pilot: 48 active patients (30d), 84.2% onboarding completion, 0 app errors (7d).",
+  "support_context_summary": "4 resolved tickets in 30d (2 provider SSO login questions); 0 open P1/P2; 5.0/5.0 CSAT.",
+  "discovery_questions": [
+    "How is your team handling outpatient intake volume across the 3 new locations without adding front-desk headcount?",
+    "Given you run on Epic, is your priority embedding inside MyChart first or launching the standalone SMS flow?",
+    "Your pilot cohort hit 84.2% completion—how does that compare to your current portal completion rate?"
+  ],
+  "competitive_watchouts": [
+    "Competitor HealthPlatform typically offers 20% renewal discounts; anchor on 84.2% completion vs. their 35-45% average.",
+    "Expect BAA and GCP hosting questions; confirm isolated GCP VPC + SOC 2 Type II + Vertex AI ZDR."
+  ],
+  "citations": [
+    "brain_views.vw_partner_360",
+    "context/competitors.md",
+    "context/messaging_and_faq.md"
+  ]
+}

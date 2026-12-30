@@ -1,0 +1,10 @@
+{
+  "ticket_id": "84920",
+  "priority": "High",
+  "status": "Open",
+  "requester_email": "sarah.jenkins@example.org",
+  "requester_phone": "+1-555-019-2834",
+  "subject": "Cannot log in to Harbor Care patient portal",
+  "description": "Hi, my MRN is MRN-4829103 and my phone is 555-019-2834. Every time I click the Harbor Care login link it returns a 500 error. Please email me at sarah.jenkins@example.org.",
+  "has_attachment": true
+}

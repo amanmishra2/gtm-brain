@@ -1,0 +1,22 @@
+{
+  "partner_domain": "harborcare.org",
+  "hubspot_company_id": "104829104",
+  "partner_name": "Harbor Care Clinics",
+  "lifecycle_stage": "Proposal Sent",
+  "arr": 60000,
+  "renewal_date": "2027-12-01",
+  "icp_tier": "Tier 1",
+  "ehr_stack": "Epic Systems",
+  "onboarding_status": "Sandbox Pilot",
+  "active_patients_30d": 48,
+  "new_patients_30d": 19,
+  "patient_activation_pct": 84.2,
+  "app_errors_7d": 0,
+  "tickets_30d": 4,
+  "open_p1_p2_count": 0,
+  "tickets_24h": 0,
+  "avg_csat_30d": 5.0,
+  "top_support_themes": ["provider_sso_login"],
+  "pause_outreach": false,
+  "should_pause_outreach": false
+}

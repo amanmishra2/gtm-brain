@@ -1,0 +1,53 @@
+{
+  "channel": "#gtm-alerts",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Closed-Won Handoff Dossier: Harbor Care Clinics"
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {"type": "mrkdwn", "text": "*ARR:*\n$60,000 (12-Month Base)"},
+        {"type": "mrkdwn", "text": "*Expected Launch:*\n2026-12-01"},
+        {"type": "mrkdwn", "text": "*EHR Stack:*\nEpic Systems (FHIR API)"},
+        {"type": "mrkdwn", "text": "*BAA Status:*\nMutually Signed"}
+      ]
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*Commitments:* 75%+ digital intake completion within 60 days; Tier-1 CX response within 2 business hours.\n*Watch-out:* Geriatric cohort requires voice fallback alongside Twilio SMS."
+      }
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "style": "primary",
+          "text": {"type": "plain_text", "text": "Approve & Push to Freshdesk"},
+          "action_id": "approve_handoff",
+          "value": "harborcare.org"
+        },
+        {
+          "type": "button",
+          "text": {"type": "plain_text", "text": "Edit in Modal"},
+          "action_id": "edit_handoff",
+          "value": "harborcare.org"
+        },
+        {
+          "type": "button",
+          "style": "danger",
+          "text": {"type": "plain_text", "text": "Reject & Regenerate"},
+          "action_id": "reject_handoff",
+          "value": "harborcare.org"
+        }
+      ]
+    }
+  ]
+}

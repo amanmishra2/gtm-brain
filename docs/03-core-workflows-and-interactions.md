@@ -1,23 +1,21 @@
-# Tab 3: The 5 Core Closed-Loop Workflows & System Interactions
+# 03: The 5 Core Closed-Loop Workflows & System Interactions
 
-## 3.1 14-Tool Interaction Map (12 Essential Flows Only)
+## 3.1 14-Tool Interaction Map (12 Essential Flows)
 
-Every interaction across the system maps to one of twelve explicit, authenticated data pathways:
-
-| # | Ingress / Egress Points | Integration Method | Exact Transmitted Payload | PHI Boundary & Regulation Enforcement | Execution Frequency |
+| # | Ingress / Egress Points | Integration Method | Transmitted Payload | PHI Boundary & Enforcement | Frequency |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | Clay → HubSpot | Native App Integration | B2B firmographics: facility count, EHR infrastructure, operational titles. | Public B2B data only. Zero clinical or patient context handled. | Real-time enrichment on domain create. |
-| 2 | Gmail ↔ HubSpot | Native Two-Way Workspace Sync | Bi-directional commercial email metadata and correspondence text. | Restricted strictly to B2B commercial mailboxes. Archived by Vault. | Continuous automated background sync. |
-| 3 | Cloud SQL → BigQuery | GCP Federated Query | Partner-level aggregated metrics (`vw_partner_metrics`). | Zero patient-level records; minimum cohort count (`>= 5`) enforced. | Invoked dynamically on view evaluation. |
-| 4 | HubSpot → Cloud Run → BigQuery | HubSpot Webhooks | Webhook events: `deal.closedwon`, `meeting.created`, `company.propertyChange`. | Free-text notes and descriptions scanned via Cloud DLP before storage. | Real-time event push upon trigger. |
-| 5 | Freshdesk → Cloud Run → BigQuery | Freshdesk Automation Webhook | Ticket identifier, priority, mapped partner domain, ticket body text. | Inbound text sanitized via Cloud DLP; attachments dropped at ingress. | Real-time on ticket creation / update. |
-| 6 | Twilio & Google Voice → Cloud Run → BigQuery | Post-Call Webhook + Speech-to-Text | Telephony metadata + audio stream processed via Cloud Speech-to-Text. | Audio transcripts stripped of 18 HIPAA identifiers prior to BigQuery write. | Real-time batch triggered at call end. |
-| 7 | GitHub → Cloud Run | Git Automation / Deploy Hook | Playbook markdown files, prompt templates, Python microservice code. | Strictly zero production customer data; PR approval required to deploy. | Automated on merge to main branch. |
-| 8 | Cloud Run + BigQuery → Claude (Vertex AI) | Vertex AI Python SDK | Sanitized JSON context (`vw_partner_360`) + GitHub prompt template. | Zero Data Retention (ZDR) active under GCP VPC Business Associate Agreement. | Synchronous inference per workflow. |
-| 9 | Cloud Run → Slack | Slack Bolt SDK (Block Kit) | Structured interactive cards: Pre-call briefs, handoffs, P1 alarms. | Outbound Cloud DLP gate enforced; payloads contain zero unmasked PHI. | Real-time on triggers; Mon 8:00 AM. |
-| 10 | Cloud Run → HubSpot | HubSpot REST API | Updates 4 properties (`gtm_pause_outreach`, etc.) + writes Pinned Notes. | Outbound Cloud DLP verification enforced; updates B2B records only. | Real-time on event; scheduled sync. |
-| 11 | Cloud Run → Freshdesk | Freshdesk REST API | Injects internal Private Note containing partner context & reply draft. | Strictly creates Private Notes (Yellow); never sends external replies. | Real-time upon ticket webhook processing. |
-| 12 | Cloud Run → Gmail | Gmail REST API | Injects fully drafted follow-up email into the sales rep's Drafts folder. | Output is saved strictly to Drafts; automated sending is disallowed. | Post-call sequence; on `/draft` trigger. |
+| 1 | Clay → HubSpot | Native App Integration | B2B firmographics: facility count, EHR stack, buyer titles. | Public B2B data only; zero clinical or patient context. | Real-time on domain create |
+| 2 | Gmail ↔ HubSpot | Native Two-Way Sync | Commercial email metadata and correspondence text. | B2B commercial mailboxes only; archived by Vault. | Continuous background sync |
+| 3 | Cloud SQL → BigQuery | GCP Federated Query | Partner-level aggregates (`vw_partner_metrics`). | Zero patient rows; k-anonymity floor (`>= 5`) enforced. | Dynamic on view query |
+| 4 | HubSpot → Cloud Run → BigQuery | HubSpot Webhooks | `deal.closedwon`, `meeting.created`, `company.propertyChange`. | Free-text notes scanned via Cloud DLP before storage. | Real-time on event |
+| 5 | Freshdesk → Cloud Run → BigQuery | Freshdesk Webhook | Ticket ID, priority, mapped `partner_domain`, ticket body. | Inbound text scrubbed via Cloud DLP; attachments dropped. | Real-time on ticket event |
+| 6 | Twilio & Google Voice → Cloud Run → BigQuery | Post-Call Webhook + STT | Telephony metadata + Cloud Speech-to-Text transcript. | Transcripts stripped of 18 HIPAA IDs before BigQuery write. | Real-time at call end |
+| 7 | GitHub → Cloud Run | GitHub Actions CI/CD | `/context/*.md` playbooks, prompts, FastAPI service code. | Zero customer/patient data; PR approval required. | On merge to `main` |
+| 8 | Cloud Run + BigQuery → Claude (Vertex AI) | Vertex AI Python SDK | Sanitized `vw_partner_360` JSON + GitHub prompt template. | Zero Data Retention (ZDR) under GCP VPC BAA. | Synchronous per workflow |
+| 9 | Cloud Run → Slack | Slack Bolt SDK (Block Kit) | Pre-call briefs, handoff approval cards, P1/circuit-breaker alerts. | Outbound Cloud DLP gate; zero unmasked PHI. | Real-time; Mon 8:00 AM |
+| 10 | Cloud Run → HubSpot | HubSpot REST API | Updates 4 custom properties + writes Pinned Notes. | Outbound Cloud DLP check; B2B records only. | Real-time + nightly sync |
+| 11 | Cloud Run → Freshdesk | Freshdesk REST API | Yellow internal Private Note (partner context + draft reply). | Strictly Private Notes; never sends public replies. | Real-time on ticket event |
+| 12 | Cloud Run → Gmail | Gmail REST API | Staged follow-up email injected into rep's Drafts folder. | Drafts only; `messages.send` disabled in service. | Post-call; on `/draft` |
 
 ---
 
@@ -138,4 +136,4 @@ sequenceDiagram
 
 ---
 
-[Previous: Tab 2 — B2B2C Patient Data & HIPAA Architecture](02-b2b2c-patient-data-and-hipaa.md) | [Back to README](../README.md) | [Next: Tab 4 — Exact System Outputs (Full-Fidelity Templates & Examples)](04-system-outputs-and-templates.md)
+[Previous: 02 — B2B2C Patient Data & HIPAA Architecture](02-b2b2c-patient-data-and-hipaa.md) | [Back to README](../README.md) | [Next: 04 — System Outputs & Templates](04-system-outputs-and-templates.md)

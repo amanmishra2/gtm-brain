@@ -1,8 +1,8 @@
-# Tab 6: All Approval Gates, Safety Controls & Failure Handling
+# 06: Approval Gates, Safety Controls & Failure Handling
 
-## 6.1 The 3-Gate Validation Pipeline Diagram
+## 6.1 The 3-Gate Validation Pipeline
 
-Every automated insight, brief, handoff dossier, and drafted communication flows through three deterministic validation gates before reaching a team member or storage layer:
+Every brief, handoff dossier, triage note, and drafted email passes through three deterministic gates before reaching the team or downstream systems:
 
 ```mermaid
 flowchart TD
@@ -36,41 +36,34 @@ flowchart TD
 
 ---
 
-## 6.2 Exhaustive Approval Gate Matrix (Every Asset & Action)
+## 6.2 Approval Gate Matrix
 
-| Output / System Action | Risk Tier | Gate 1 (DLP In/Out) | Gate 2 (Grounding & Claims) | Gate 3 (Human Approval Requirement) | What Happens on Timeout / Non-Response | Rollback / Undo Mechanism |
+| Output / Action | Risk Tier | Gate 1 (DLP In/Out) | Gate 2 (Grounding & Claims) | Gate 3 (Human Approval) | On Timeout / Non-Response | Rollback / Undo |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Pre-Call Partner Brief** (Slack & HubSpot) | Tier 1 (Internal Read-Only) | Mandatory Inbound & Outbound scan. | Strict JSON schema match; cross-checks BigQuery aggregates. | Auto-published. Post-publish feedback audit (`[👍/👎]`). | N/A (Instant execution). | Delete or overwrite note in HubSpot; log audit table to tune prompt. |
-| **Post-Call Summary Note** (HubSpot Company) | Tier 1 (Internal Read-Only) | Mandatory Inbound & Outbound scan. | Requires transcript citations; unverified claims marked `[UNKNOWN]`. | Auto-published as HubSpot note. Rep can edit inline. | N/A (Instant execution). | Operator directly edits or deletes note inside HubSpot CRM. |
-| **Weekly VoC Digest** (Slack `#gtm-weekly`) | Tier 1 (Internal Read-Only) | Mandatory Inbound & Outbound scan. | Metric aggregation checks against trailing 7d data. | Auto-published Monday 08:00 AM; team reviews live in standup. | N/A (Scheduled run). | N/A (Internal analytical distribution). |
-| **Outreach Circuit Breaker** (`gtm_pause_outreach`) | Tier 1B (Safety Breaker) | Mandatory Inbound scan on ticket text. | Deterministic trigger: P1 open OR `>= 3` tickets/24h. | Automated execution. Operator can override via Slack card. | Remains paused until tickets resolve or manual override. | 1-click `[Override & Resume]` button in Slack or `/resume` slash command. |
-| **Gmail Follow-Up Draft** (Commercial Lead) | Tier 2 (External Communications) | Mandatory Inbound & Outbound scan. | Scanned against `rules_and_claims.md` and approved links. | **Draft-Only Gate:** Saved to user's Gmail Drafts. Human must review & send. | Never auto-sends; remains as draft in Gmail. | Delete staged draft from Gmail folder. |
-| **Freshdesk Reply Triage** (Patient / Partner) | Tier 2 (Care-Adjacent Support) | Mandatory Inbound & Outbound scan. | Scanned against clinical claims and emergency trigger rules. | **Private-Note-Only Gate:** Injected as yellow note. Agent reviews & sends. | Never auto-sends; ticket sits in standard support queue. | Delete Private Note from ticket activity log. |
-| **Closed-Won Handoff** (Freshdesk Company) | Tier 2 (Cross-Team Operational) | Mandatory Inbound & Outbound scan. | Verifies deal ARR, contract dates, and confirmed milestones. | **1-Click Slack Gate:** Requires operator click on `[Approve & Push]`. | Automated reminder ping after 4 business hours; never pushes unapproved. | Edit or delete generated Company Note in Freshdesk. |
-| **Clinical Emergency Signal** (Self-harm / Crisis) | Tier 0 (Emergency Bypass) | Inbound scan intercepts text. | Deterministic regex / emergency keyword detection. | **AI Generation Bypassed:** System displays emergency protocol in `#gtm-alerts`. | Immediate notification to on-call clinical escalation lead. | Clinical operations team executes standard emergency protocol. |
-| **Updates to `/context/*.md`** (System Truth) | Tier 3 (Governance / Logic) | GitHub Action scans for secrets & PHI. | Automated Markdown linting and link verification. | **GitHub PR Gate:** Requires 1 peer approval before merge to main. | PR remains open; production system configuration unchanged. | Run `git revert` on GitHub (deploys in under 2 minutes). |
-| **Updates to Code, SQL, Prompts** | Tier 3 (Code / Runtime) | GitHub Action scans for secrets & runs tests. | Unit test suite execution (`pytest app/tests/`). | **GitHub PR Gate:** Requires passing tests + 1 peer review to deploy. | Merge blocked; deployment to Cloud Run halted. | Revert commit or roll back Cloud Run revision in GCP Console. |
+| **Pre-Call Brief** (Slack + HubSpot) | Tier 1 (Internal Read-Only) | Inbound + Outbound scan | JSON schema + BigQuery metric check | Auto-published + `[👍/👎]` audit | N/A (instant) | Edit/delete HubSpot note; log feedback |
+| **Post-Call Summary** (HubSpot) | Tier 1 (Internal Read-Only) | Inbound + Outbound scan | Transcript citations; unverified items marked `[UNKNOWN]` | Auto-published; rep edits inline | N/A (instant) | Edit/delete note in HubSpot |
+| **Weekly VoC Digest** (`#gtm-weekly`) | Tier 1 (Internal Read-Only) | Inbound + Outbound scan | Trailing 7d BigQuery aggregation check | Auto-published Mon 8:00 AM | N/A (scheduled) | N/A (internal digest) |
+| **Outreach Circuit Breaker** (`gtm_pause_outreach`) | Tier 1B (Safety Breaker) | Inbound ticket scan | Deterministic: P1 open OR `>= 3` tickets/24h | Auto-executed; 1-click Slack override | Stays paused until resolved or overridden | `[Override & Resume]` button or `/resume` |
+| **Gmail Follow-Up Draft** | Tier 2 (External Comms) | Inbound + Outbound scan | `rules_and_claims.md` + approved links | **Draft-Only:** saved to rep's Drafts | Never auto-sends | Delete draft in Gmail |
+| **Freshdesk Triage Note** | Tier 2 (Care-Adjacent) | Inbound + Outbound scan | Clinical claims + emergency keyword check | **Private-Note-Only:** yellow internal note | Never auto-sends | Delete Private Note in Freshdesk |
+| **Closed-Won Handoff** | Tier 2 (Cross-Team Ops) | Inbound + Outbound scan | Deal ARR, dates, and milestone check | **1-Click Slack Gate:** `[Approve & Push]` | Reminder ping after 4 business hours; never pushes unapproved | Edit/delete Freshdesk Company Note |
+| **Clinical Emergency Signal** | Tier 0 (Emergency Bypass) | Inbound intercept | Deterministic emergency keyword regex | **AI Bypassed:** immediate `#gtm-alerts` escalation | Pages on-call clinical lead | Clinical team follows emergency protocol |
+| **Updates to `/context/*.md`** | Tier 3 (System Truth) | CI secret & PHI scan | Markdown lint + link check | **GitHub PR:** 1 peer approval | Production unchanged | `git revert` (deploys < 2 min) |
+| **Updates to Code, SQL, Prompts** | Tier 3 (Runtime) | CI secret scan + tests | `pytest app/tests/` | **GitHub PR:** passing CI + 1 peer review | Merge & deploy blocked | Revert commit or roll back Cloud Run revision |
 
 ---
 
 ## 6.3 Failure Modes, Fallbacks & Audit Trail
 
-### 1. Cloud DLP Service Interruption: Fail-Closed Protection
+### 1. Cloud DLP Outage — Fail-Closed
 
-Cloud DLP operates on a strict fail-closed security architecture. If the Cloud DLP API returns a 5xx error, times out (`> 2000ms`), or encounters network interruptions:
+- If Cloud DLP returns 5xx, times out (`> 2000ms`), or errors, execution halts immediately—no unredacted text ever reaches Claude, BigQuery, or Slack.
+- Error logs to Cloud Logging and alerts `#gtm-alerts`: *"Cloud DLP verification unavailable — Workflow execution suspended for safety."*
 
-- Execution halts immediately. The payload is not forwarded to Claude, BigQuery, or Slack.
-- An error event is logged to Google Cloud Logging.
-- An alert notification posts to `#gtm-alerts`: *"Cloud DLP verification unavailable — Workflow execution suspended for safety."*
-- Transient operational errors never cause the system to default to an unredacted pass-through mode.
+### 2. Inference or Grounding Failures — Raw Fact Fallback
 
-### 2. Inference Failures, Schema Violations, and Fallback Cards
-
-When Claude on Vertex AI encounters rate limits, schema validation errors, or fails Gate 2 grounding verifications:
-
-- The service automatically retries the inference request once with an increased temperature penalty and stricter formatting constraints.
-- If the validation check fails a second time, the system avoids generating unverified natural language text.
-- The system executes an automated fallback, rendering a deterministic fact card extracted directly from `brain_views.vw_partner_360` (providing raw metrics without AI interpretation).
+- On rate limits, JSON schema errors, or Gate 2 grounding failures, Cloud Run retries once with stricter constraints.
+- If the retry fails, it skips AI prose and posts a deterministic fact card directly from `brain_views.vw_partner_360`:
 
 ```text
 ========================================================================================
@@ -84,24 +77,16 @@ Notice: Natural language synthesis unavailable. Providing verified analytical re
 ========================================================================================
 ```
 
-### 3. Clinical Safety and Emergency Detection
+### 3. Clinical Emergency Bypass (Tier 0)
 
-The system enforces strict clinical communication boundaries:
+- Deterministic regex scans inbound text for crisis terms (*"suicide"*, *"chest pain"*, *"overdose"*, *"shortness of breath"*, *"bleeding"*).
+- Any match bypasses LLM generation entirely, tags the Freshdesk ticket `Urgent` for the clinical team, and alerts `#gtm-alerts`.
 
-- Deterministic string matching scans inbound text for high-risk clinical keywords (e.g., *"suicide"*, *"chest pain"*, *"overdose"*, *"shortness of breath"*, *"bleeding"*).
-- If a high-risk term is identified, LLM text generation is bypassed entirely.
-- A high-priority operational alert posts to `#gtm-alerts`: *"URGENT: Clinical emergency keyword detected in Ticket #84920. Automated workflows bypassed for clinical protocol."*
-- The ticket is assigned directly to the human clinical care team in Freshdesk with an urgent priority tag.
+### 4. Immutable Audit Log (`raw_clean.asset_audit_log`)
 
-### 4. Consolidated BigQuery Audit Architecture (`raw_clean.asset_audit_log`)
-
-Every system action, inference output, DLP result, and user approval is recorded in a centralized audit table (`raw_clean.asset_audit_log`):
-
-- Tracks the complete lifecycle of every generation: asset ID, target partner domain, execution timestamp, inbound/outbound DLP status, model identifier, and prompt Git commit SHA.
-- Records user review actions: auto-published, approved, edited, rejected, or blocked.
-- Captures operator feedback votes (`HELPFUL`, `FLAG_ISSUE`) and optional text explanations directly from Slack interactions.
-- Serves as an immutable compliance record for SOC 2 Type II and HIPAA security reviews, while providing a clear weekly query to evaluate model accuracy and prompt stability.
+- Logs every generation's `asset_id`, `partner_domain`, timestamp, inbound/outbound DLP status, model ID, and prompt Git SHA.
+- Captures human gate decisions (`AUTO_PUBLISHED`, `APPROVED`, `EDITED`, `REJECTED`, `BLOCKED`) plus Slack `[👍/👎]` feedback for weekly prompt QA and SOC 2 / HIPAA audits.
 
 ---
 
-[Previous: Tab 5 — How the 10–15 Person GTM Team Interacts With It (Zero-UI UX)](05-team-ux-and-slack-controls.md) | [Back to README](../README.md) | [Next: Tab 7 — Engineering Blueprint, Repo Layout, 2-Week Build Plan & Cost](07-engineering-blueprint-plan-and-cost.md)
+[Previous: 05 — Team UX & Slack Controls](05-team-ux-and-slack-controls.md) | [Back to README](../README.md) | [Next: 07 — Engineering Blueprint, Trade-Offs & Cost](07-engineering-blueprint-plan-and-cost.md)

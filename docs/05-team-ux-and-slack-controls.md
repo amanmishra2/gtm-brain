@@ -1,27 +1,27 @@
-# Tab 5: How the 10–15 Person GTM Team Interacts With It (Zero-UI UX)
+# 05: Team UX & Slack Controls (Zero-UI Operating Rhythm)
 
-## 5.1 Daily & Weekly Team Operating Rhythm (Sales, Marketing & CX)
+## 5.1 Daily & Weekly Team Operating Rhythm (10–15 Person Team)
 
-On a 10–15 person commercial healthcare team, team members operate across overlapping sales, marketing, and customer operations responsibilities. The GTM Brain operates natively within their existing communications toolset:
+Sales, Marketing, and CX interact with GTM Brain exclusively inside tools they already keep open—no separate portal or dashboard:
 
 ```mermaid
 flowchart TB
     subgraph Surfaces["Zero-UI Operational Surfaces & Interaction Touchpoints"]
-        subgraph Sales["Sales Operator"]
+        subgraph Sales["Sales"]
             S1["HubSpot Pinned Notes"]
             S2["Slack #gtm-alerts Cards"]
             S3["Staged Gmail Drafts"]
             S4["Google Voice Telephony"]
         end
 
-        subgraph Marketing["Marketing Operator"]
+        subgraph Marketing["Marketing"]
             M1["Slack #gtm-weekly Digest"]
             M2["HubSpot Suppression Filters"]
             M3["GitHub /context/*.md Edits"]
             M4["Clay B2B Enrichment Rules"]
         end
 
-        subgraph CX["CX / Support Operator"]
+        subgraph CX["CX / Support"]
             X1["Freshdesk Private Notes"]
             X2["Internal Company App"]
             X3["Slack Outreach Controls"]
@@ -30,51 +30,55 @@ flowchart TB
     end
 ```
 
-### Functional Team Operational Profiles
+### Role Workflows
 
-#### 1. The Sales Operator (Prospecting, Pipeline Execution, Closing)
+#### Sales (Prospecting, Pipeline, Closing)
 
-- **Primary Workspaces:** HubSpot CRM, Slack `#gtm-alerts`, Google Workspace Gmail, Google Voice.
-- **Passive Intelligence Ingestion:** Receives an automated Pre-Call Brief in `#gtm-alerts` 15 minutes prior to every scheduled discovery or renewal call; reviews auto-pinned call recaps and tags on HubSpot Company records; discovers polished follow-up correspondence staged in their personal Gmail Drafts folder 5 minutes after concluding a call; receives instant notifications if an assigned account experiences an operational issue (`gtm_pause_outreach = TRUE`).
-- **Active Execution:** Executes `/brief [partner_domain]` in Slack prior to impromptu discussions; runs `/draft [partner_domain] [objective]` to stage custom follow-up emails; reviews Closed-Won handoff cards in Slack and clicks `[✅ Approve & Push to Freshdesk]` to launch partner onboarding; clicks `[👍 Helpful]` or `[👎 Flag Issue]` on briefs to refine model performance.
+| Trigger | What Sales Gets Automatically | Human Action |
+| :--- | :--- | :--- |
+| 15 min before meeting (or `/brief`) | Pre-Call Brief in `#gtm-alerts` + pinned HubSpot Company Note | Review brief; click `[👍 Helpful]` or `[👎 Flag Issue]` |
+| Google Voice / Twilio call ends | Scrubbed HubSpot call note + follow-up staged in personal Gmail Drafts | Verify `[VERIFY]` brackets, remove AI banner, hit Send |
+| Deal moves to Closed-Won | 1-page Handoff Dossier card in `#gtm-alerts` | Review terms and click `[✅ Approve & Push to Freshdesk]` |
+| Ad-hoc follow-up needed | Staged email draft via `/draft [domain] [goal]` | Edit and send from Gmail |
 
-#### 2. The Marketing Operator (Positioning, Campaigns, Nurture, Messaging)
+#### Marketing (Positioning, Campaigns, Nurture, Messaging)
 
-- **Primary Workspaces:** Slack `#gtm-weekly`, HubSpot Marketing Hub, Clay, GitHub repository.
-- **Passive Intelligence Ingestion:** Reviews the Voice-of-Customer Digest in `#gtm-weekly` every Monday at 8:00 AM to monitor real-world patient friction points, buyer objections, and competitive mentions without having to listen to dozens of call recordings; relies on HubSpot's global `gtm_pause_outreach != TRUE` suppression filter to ensure outbound campaigns automatically avoid clinics experiencing operational escalations.
-- **Active Execution:** Reviews copy-ready playbook suggestions in the Monday digest, copies the proposed diffs, and submits pull requests to update `context/messaging_and_faq.md` or `context/competitors.md`; identifies high-performing partner clinics from weekly telemetry data to develop data-driven case studies.
+| Trigger | What Marketing Gets Automatically | Human Action |
+| :--- | :--- | :--- |
+| Monday 8:00 AM UTC | Weekly B2B2C VoC Pulse in `#gtm-weekly` with top friction, buyer objections, and copy-ready Markdown diffs | Open 2-minute PR updating `context/messaging_and_faq.md` or `context/competitors.md` |
+| Partner hits P1 or ≥3 tickets/24h | `gtm_pause_outreach = TRUE` synced to HubSpot | Global Active List suppression (`gtm_pause_outreach != TRUE`) auto-halts nurture & sequences |
+| Partner hits high activation + CSAT | Flagged as advocacy candidate in Monday digest | Outreach to partner sponsor for case study |
 
-#### 3. The CX & Support Operator (Implementation, Triage, Customer Care)
+#### CX & Support (Implementation, Triage, Customer Care)
 
-- **Primary Workspaces:** Freshdesk, Internal Company App, Slack `#gtm-alerts`, Twilio Console.
-- **Passive Intelligence Ingestion:** Opens inbound support tickets in Freshdesk to find an internal yellow Private Note detailing the user's partner clinic affiliation, activation rates, known product errors, and a policy-checked draft response; receives approved Closed-Won Handoff Dossiers directly in Freshdesk Company Notes to begin implementation onboarding.
-- **Active Execution:** Verifies patient account records inside the Internal Company App before sending ticket replies; resolves patient support requests; adjusts automated outreach pauses via `[Override & Resume Outreach]` buttons in Slack or via `/resume [partner_domain]` once operational issues are resolved; logs recurring patient questions into `context/messaging_and_faq.md`.
+| Trigger | What CX Gets Automatically | Human Action |
+| :--- | :--- | :--- |
+| Inbound Freshdesk ticket | Yellow Private Note with partner attribution, health metrics, recent errors, and policy-checked draft reply | Verify patient in Internal App, edit draft, send reply |
+| AE approves Closed-Won handoff | Launch dossier synced to Freshdesk Company Notes | Execute 14-day onboarding checklist |
+| Incident resolved | Circuit-breaker card remains open in `#gtm-alerts` | Click `[Override & Resume Outreach]` or run `/resume [domain]` |
 
-### A Day in the Life: Operational Timeline Table
+### A Day in the Life
 
-| Time (EST) | Functional Role | Operational Trigger & Context | System Interaction & Action Executed |
+| Time (EST) | Role | Trigger | System Action & Outcome |
 | :--- | :--- | :--- | :--- |
-| **08:00 AM** | All Hands | Cloud Scheduler fires Monday weekly cadence. | Team reviews the B2B2C VoC Pulse in `#gtm-weekly` during their 15-minute standup. |
-| **08:45 AM** | Marketing | Monday digest identifies new competitor objection trend. | Operator submits a 2-minute GitHub PR updating `context/competitors.md`. |
-| **09:45 AM** | Sales | Google Calendar triggers upcoming discovery meeting. | Brain posts Pre-Call Brief for Harbor Care Clinics to `#gtm-alerts` and pins note to HubSpot. |
-| **10:00 AM** | Sales | Discovery call conducted via Google Voice. | Sales rep conducts conversation using battlecard points and discovery prompts from the brief. |
-| **10:35 AM** | Sales | Google Voice call terminates; transcript scrubbed. | Brain logs summary to HubSpot and injects staged follow-up into rep's Gmail Drafts. |
-| **10:42 AM** | Sales | Rep reviews staged email draft in Gmail. | Rep verifies integration timeline, removes top warning banner, and clicks Send. |
-| **11:15 AM** | CX / Support | Inbound patient ticket arrives in Freshdesk. | Brain runs hash lookup, strips PII via DLP, and posts yellow Private Note with triage advice. |
-| **11:20 AM** | CX / Support | Freshdesk triage notes suggest active login errors. | Operator cross-checks Internal App, resolves patient issue, and flags bug to engineering. |
-| **01:30 PM** | CX / Support | Spike of 4 tickets triggers circuit breaker. | Brain sets HubSpot `gtm_pause_outreach = TRUE` and alerts `#gtm-alerts`. |
-| **02:15 PM** | Sales / CX | Technical fix deployed; support ticket velocity normalizes. | CX operator clicks `[Override & Resume Outreach]` in Slack, clearing the outreach hold. |
-| **03:30 PM** | Sales | Harbor Care contract signed; deal marked Closed-Won. | Brain generates Handoff Dossier card in Slack; AE reviews and clicks `[Approve & Push]`. |
-| **03:32 PM** | CX / Support | Freshdesk Company record updated with dossier. | CX operator opens the new Company Note in Freshdesk and initiates the 14-day launch checklist. |
+| **08:00 AM** | All Hands | Monday weekly cron fires | Team reviews B2B2C VoC Pulse in `#gtm-weekly` during 15-min standup. |
+| **08:45 AM** | Marketing | New competitor objection spotted in digest | Submits 2-min GitHub PR updating `context/competitors.md`. |
+| **09:45 AM** | Sales | Discovery call scheduled in 15 min | Pre-Call Brief for Harbor Care Clinics posts to `#gtm-alerts` and pins to HubSpot. |
+| **10:00 AM** | Sales | Discovery call on Google Voice | Rep runs call using battlecard prompts from brief. |
+| **10:35 AM** | Sales | Call ends; transcript scrubbed | Summary logs to HubSpot; follow-up email stages in rep's Gmail Drafts. |
+| **10:42 AM** | Sales | Rep opens Gmail Drafts | Verifies integration timeline, deletes warning banner, clicks Send. |
+| **11:15 AM** | CX | Patient ticket arrives in Freshdesk | Hash lookup + DLP scrub runs; yellow Private Note posts with triage draft. |
+| **11:20 AM** | CX | Private Note flags 19 recent auth errors | Agent checks Internal App, resolves ticket, flags bug to engineering. |
+| **01:30 PM** | CX | 4th login ticket in 24h arrives | Circuit breaker sets `gtm_pause_outreach = TRUE` in HubSpot and alerts `#gtm-alerts`. |
+| **02:15 PM** | Sales / CX | Fix deployed; ticket velocity normalizes | CX clicks `[Override & Resume Outreach]` in Slack to lift hold. |
+| **03:30 PM** | Sales | Deal marked Closed-Won | Handoff Dossier card posts to Slack; AE clicks `[Approve & Push]`. |
+| **03:32 PM** | CX | Freshdesk Company Note updated | CX opens dossier and starts 14-day launch checklist. |
 
 ---
 
-## 5.2 Complete Slack Slash Commands & Interactive Controls Reference
+## 5.2 Slack Slash Commands & Interactive Controls
 
-To prevent communication fatigue, team collaboration is concentrated in two dedicated Slack channels:
-
-- `#gtm-alerts`: Real-time operational cards requiring attention or providing scheduled context (pre-call briefs, handoffs, outreach alerts, validation failures).
-- `#gtm-weekly`: Scheduled analytical distributions (the Monday 8:00 AM VoC Digest and system health audits).
+All Slack traffic is scoped to two channels—`#gtm-alerts` (real-time operational cards) and `#gtm-weekly` (Monday VoC digest)—to prevent channel noise:
 
 ```mermaid
 flowchart LR
@@ -95,32 +99,28 @@ flowchart LR
     end
 ```
 
-### Slash Command Execution Contracts
+### Slash Command Examples
 
 ```bash
-# 1. Generate an instantaneous partner briefing
+# Instant partner briefing in #gtm-alerts
 /brief harborcare.org
-# Returns: Interactive Block Kit card in #gtm-alerts with commercial metrics, patient telemetry, and discovery questions.
 
-# 2. Stage a policy-checked email draft in personal Gmail
+# Stage a policy-checked follow-up draft in personal Gmail
 /draft harborcare.org Follow up on Dr. Chen's inquiry regarding Epic FHIR APIs and attach our security credentials
-# Returns: "Draft successfully created in your Gmail account (Subject: Harbor Care & [Company] — Epic Integration & Security)."
 
-# 3. Manually halt commercial outreach for an account
+# Manually pause HubSpot outreach
 /pause harborcare.org Client experiencing front-desk operational disruption during clinic renovation
-# Returns: "gtm_pause_outreach set to TRUE for Harbor Care. HubSpot workflows and sequences suppressed."
 
-# 4. Resume commercial outreach for an account
+# Resume HubSpot outreach and log audit entry
 /resume harborcare.org Renovation complete; clinic operations normalized
-# Returns: "gtm_pause_outreach cleared (FALSE). Outreach sequences re-enabled. Action logged to audit trail."
 ```
 
-### Interactive Button Behavior & Modal Flows
+### Interactive Button Flows
 
-- `[Approve & Push to Freshdesk]`: Authenticates the user's Slack ID, writes the dossier into the Freshdesk Company Notes via REST API, updates the Slack card status to green (*"Approved & Synced"*), and records the action in `raw_clean.asset_audit_log`.
-- `[Edit in Slack Modal]`: Opens an interactive Slack modal containing the pre-filled dossier fields, allowing the operator to adjust implementation details before confirming synchronization.
-- `[👎 Flag Issue]`: Opens an interactive single-input modal: *"What was incorrect or unhelpful about this generation?"* The submitted feedback is appended to the asset's row in `raw_clean.asset_audit_log`, providing immediate data for prompt refinement.
+- **`[Approve & Push to Freshdesk]`:** Verifies Slack user ID, writes dossier to Freshdesk Company Notes, flips card status to green (*"Approved & Synced"*), and logs to `raw_clean.asset_audit_log`.
+- **`[Edit in Slack Modal]`:** Opens a pre-filled Slack modal so the rep can adjust implementation details before pushing to Freshdesk.
+- **`[👎 Flag Issue]`:** Opens a 1-field feedback modal and appends notes to `raw_clean.asset_audit_log` for prompt tuning.
 
 ---
 
-[Previous: Tab 4 — Exact System Outputs (Full-Fidelity Templates & Examples)](04-system-outputs-and-templates.md) | [Back to README](../README.md) | [Next: Tab 6 — All Approval Gates, Safety Controls & Failure Handling](06-approval-gates-and-safety.md)
+[Previous: 04 — System Outputs & Templates](04-system-outputs-and-templates.md) | [Back to README](../README.md) | [Next: 06 — Approval Gates & Safety Controls](06-approval-gates-and-safety.md)

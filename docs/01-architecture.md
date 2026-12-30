@@ -1,14 +1,12 @@
-# Tab 1: Single-Brain Architecture
+# 01: Single-Brain Architecture
 
 ## 1.1 Architectural Contract
 
-GTM Brain v2 is a single-service B2B2C healthcare intelligence architecture built for a 10–15 person commercial and care team operating under existing Business Associate Agreements (BAAs) with zero incremental SaaS vendors:
-
-1. **One Deployable Compute Service:** A single, lightweight Python FastAPI service (`gtm-brain`) hosted on Google Cloud Run. It scales to zero, compiles dependencies via Docker, deploys automatically on GitHub pull request merges, and exposes stateless webhook endpoints.
-2. **Two Google BigQuery Datasets:** The data tier is constrained to exactly two datasets: `raw_clean` (containing Cloud DLP-sanitized inbound tickets, calls, and audit trails) and `brain_views` (containing analytical SQL views federating directly to operational PostgreSQL).
-3. **Zero Proprietary/Custom User Interfaces:** The 10–15 person team never navigates to an administrative portal, dashboard, or proprietary UI. Intelligence is delivered directly into existing tools: Slack Block Kit cards, HubSpot Pinned Notes and Native Properties, Freshdesk Internal Private Notes, and Gmail Staged Drafts.
-4. **Zero Unattended External Communications:** No automated engine, LLM agent, or webhook trigger is authorized to send an un-reviewed message to a prospective partner, client clinic, or end-patient. External communications are either rendered as drafts awaiting human review or gated behind interactive 1-click Slack authorization mechanisms.
-5. **The B2B2C Roll-Up + Scrub Rule:** Raw B2C patient identifiers, longitudinal treatment histories, and clinical records remain strictly isolated within the HIPAA Care Perimeter (Cloud SQL PostgreSQL, Internal App, Twilio voice/SMS storage, Freshdesk, and Google Vault). The GTM Brain operates exclusively on de-identified, aggregate partner metrics and text scrubbed via Google Cloud Data Loss Prevention (Cloud DLP).
+- **One Deployable Compute Service:** A stateless Python FastAPI microservice (`gtm-brain`) on Google Cloud Run—scales to zero, deploys on GitHub merge to `main`, and handles all webhooks, Slack events, and cron jobs.
+- **Two BigQuery Datasets:** `raw_clean` (Cloud DLP-scrubbed tickets, calls, HubSpot mirror, and audit log) and `brain_views` (analytical SQL views federating directly to Cloud SQL PostgreSQL).
+- **Zero Custom UIs:** The 10–15 person team works exclusively inside Slack, HubSpot, Freshdesk, and Gmail.
+- **Zero Unattended External Communications:** Every external message is either staged as a Gmail Draft, posted as an internal Freshdesk Private Note, or gated behind a 1-click Slack approval card.
+- **B2B2C Roll-Up + Scrub Rule:** Raw patient records stay inside the HIPAA Care Perimeter; GTM Brain only consumes k-anonymized partner aggregates and Cloud DLP-scrubbed text.
 
 ---
 
@@ -69,27 +67,52 @@ flowchart TB
 
 ---
 
-## 1.3 Role of All 14 Existing Tools (Zero New Vendors)
+## 1.3 HubSpot & Clay CRM Operations Schema
 
-Every tool operates strictly within its designated architectural boundary. No supplemental tools are introduced.
+### Four Custom HubSpot Company Properties
 
-| Tool Name | B2B2C Architectural Zone | Exact v2 Responsibility | Strict Boundary Enforcement (What It Does NOT Do) |
+Synced by Cloud Run (real-time on circuit-breaker events and nightly via `POST /cron/sync-hubspot`) and keyed on `partner_domain`:
+
+| HubSpot Property | Field Type | Written By | Downstream CRM / MOps Consumption |
 | :--- | :--- | :--- | :--- |
-| Google Cloud Platform (GCP) | Core Backbone (BAA Active) | Secure virtual private cloud (VPC) hosting Cloud Run, Cloud SQL, BigQuery, Cloud DLP, Cloud Scheduler, and Secret Manager. | Does not run high-maintenance orchestration clusters (no Kubernetes, Cloud Composer, or Pub/Sub meshes). |
-| PostgreSQL on GCP Cloud SQL | Care Perimeter (PHI Allowed) | System of record for production application data; executes clinical transactions; exposes aggregate view `vw_partner_metrics`. | Never permits arbitrary external access; strictly bars BigQuery read access to raw patient rows, names, or MRNs. |
-| Internal Company App | Care Perimeter (PHI Allowed) | Patient onboarding, care plan administration, clinical messaging, and operational workflows utilized by internal staff and patients. | Does not expose direct database connections to CRM tools; does not render internal GTM metrics or analytical reporting. |
-| Google BigQuery | Unified Memory (No Raw PHI) | Houses `raw_clean` and `brain_views` datasets; processes analytics via federated connection to Cloud SQL; logs all system generations. | Never ingests raw unstructured patient text, unredacted call recordings, or unscrubbed external ticket streams. |
-| Claude on GCP Vertex AI | Synthesis & Drafting Engine (BAA Active) | Generates structured pre-call briefs, post-call summaries, handoff dossiers, triage recommendations, and VoC roll-ups. | Never invoked via unauthenticated or non-BAA consumer APIs; never granted direct network authorization to send external comms. |
-| HubSpot | B2B Commercial System of Record | Tracks B2B prospective accounts, contact records, sales stages, pipelines, notes, and 4 dedicated operational properties. | Never holds B2C patient profiles, patient identity mapping tables, or clinical health documentation. |
-| Clay | B2B Partner Enrichment (Zero PHI) | Ingests corporate domains to enrich clinic group structures, specialty areas, EHR configurations, and key commercial stakeholders. | Complete physical isolation from support, voice, and patient channels; zero customer or patient data ever traverses Clay. |
-| Freshdesk | B2C & B2B Support Desk (BAA Active) | Central ticketing engine for inbound partner operational questions and B2C patient onboarding support requests. | Never directly executes automated public outbound replies from LLM inference; restricted strictly to Private Notes. |
-| Twilio | B2C Patient & Partner Communications (BAA Active) | Telephony transport for patient and partner interactive SMS notifications and voice telephony. | Does not retain plain-text operational logs outside HIPAA compliance storage; recordings are never exposed to Slack. |
-| Google Voice | Commercial & CX Telephony (BAA Active) | Commercial telephony system utilized by sales and partner operations for inbound and outbound calling. | Call transcripts are never pushed directly to unredacted destinations; must traverse Cloud DLP before HubSpot logging. |
-| Google Workspace Gmail | 1:1 Commercial Messaging (BAA Active) | Corporate email system connected natively to HubSpot; target destination for automated staging of commercial follow-up drafts. | Cloud Run utilizes the Gmail API strictly to create drafts; automated message transmission (`messages.send`) is disabled. |
-| Google Vault | Compliance Archive (BAA Active) | Passive, immutable legal retention repository preserving emails, chat logs, and voice recordings across a 6-year HIPAA audit window. | Pure background compliance process; never participates in operational routing or application data workflows. |
-| Slack | Team Operational UI (BAA Active, Kept PHI-Free) | Human interaction surface comprising `#gtm-alerts`, `#gtm-weekly`, interactive Block Kit cards, and operational slash commands. | Never receives unredacted patient identifiers; Cloud DLP outbound gate sanitizes all payloads prior to delivery. |
-| GitHub (`amanmishra2/gtm-brain`) | Context-as-Code & Application Repo | Version-controlled source code repository hosting application logic, SQL migrations, prompt files, and operational markdown playbooks. | Completely free of customer, partner, and patient data; requires PR review to mutate production prompting behavior. |
+| `gtm_pause_outreach` | Checkbox (Boolean) | Workflow 4 (Circuit Breaker), `/pause`, `/resume` | Global suppression filter (`gtm_pause_outreach != TRUE`) on all HubSpot Marketing Active Lists, nurture workflows, and Sales sequences. |
+| `gtm_pause_reason` | Single-line Text | Workflow 4, `/pause` | Displayed on Company record banner and Slack alert cards so reps see *why* outreach is halted before calling. |
+| `gtm_health_status` | Dropdown (`Healthy`, `Watch`, `At-Risk`) | Nightly sync from `vw_partner_360` | Drives renewal risk views, CX escalation queues, and Marketing advocacy/case-study eligibility lists. |
+| `gtm_last_brief_at` | Date/Time | Workflow 1 (Pre-Call Brief) | Tracks rep prep coverage and prevents duplicate brief generation within a 4-hour window. |
+
+### Clay Enrichment & Routing Rules
+
+- **Primary Key & Deduplication:** All B2B accounts normalize on root corporate domain (`partner_domain`) before syncing to HubSpot.
+- **Enrichment Waterfall (Public B2B Only — Zero PHI):**
+  1. **Firmographics:** Clinic location count, specialty mix, regional footprint, and recent M&A/expansion signals.
+  2. **Technographics:** Primary EHR stack (`Epic`, `Oracle Cerner`, `athenahealth`, `eClinicalWorks`, `NextGen`) and patient portal vendor.
+  3. **Buying Committee:** Verified titles and emails for CMO, VP Clinical Operations, VP Patient Access, and CIO/IT Security leads.
+- **ICP Tiering & Routing:**
+  - `Tier 1` (10+ locations or Epic/Cerner health system) → Enterprise AE queue + required technical pre-call brief.
+  - `Tier 2` (4–9 multi-site specialty locations) → Mid-market AE queue.
+  - `< 4 locations` → Automated Marketing nurture (subject to `gtm_pause_outreach != TRUE`).
 
 ---
 
-[Back to README](../README.md) | [Next: Tab 2 — B2B2C Patient Data & HIPAA Architecture](02-b2b2c-patient-data-and-hipaa.md)
+## 1.4 Role of All 14 Existing Tools
+
+| Tool Name | Architectural Zone | Exact Responsibility | Strict Boundary (What It Does NOT Do) |
+| :--- | :--- | :--- | :--- |
+| Google Cloud Platform (GCP) | Core Backbone (BAA Active) | VPC hosting Cloud Run, Cloud SQL, BigQuery, Cloud DLP, Cloud Scheduler, and Secret Manager. | No Kubernetes, Cloud Composer, or Pub/Sub meshes. |
+| PostgreSQL on Cloud SQL | Care Perimeter (PHI Allowed) | Production clinical database; exposes aggregate view `vw_partner_metrics`. | Bars BigQuery from reading raw patient rows, names, or MRNs. |
+| Internal Company App | Care Perimeter (PHI Allowed) | Patient onboarding, care plan administration, and internal clinical workflows. | No direct DB links to CRM; does not render GTM analytics. |
+| Google BigQuery | Unified Memory (No Raw PHI) | Stores `raw_clean` and `brain_views`; federates to Cloud SQL; logs all generations. | Never ingests unredacted patient text, call audio, or raw tickets. |
+| Claude on Vertex AI | Synthesis & Drafting (BAA Active) | Generates briefs, call notes, handoff dossiers, triage drafts, and VoC digests. | Never called via consumer APIs; cannot send external messages. |
+| HubSpot | B2B System of Record | Tracks B2B accounts, deals, notes, suppression lists, and 4 custom properties. | Never stores B2C patient profiles or clinical records. |
+| Clay | B2B Enrichment (Zero PHI) | Enriches corporate domains with clinic count, EHR stack, and buyer titles. | Physically isolated from Freshdesk, Twilio, and patient data. |
+| Freshdesk | B2C & B2B Support (BAA Active) | Central ticketing for partner ops and patient onboarding support. | Never sends automated public LLM replies; Private Notes only. |
+| Twilio | Patient & Partner Comms (BAA Active) | SMS notifications and voice telephony for patients and partners. | Recordings and raw logs never exposed to Slack. |
+| Google Voice | Commercial Telephony (BAA Active) | Inbound/outbound calling for Sales and partner ops. | Transcripts must pass Cloud DLP before HubSpot logging. |
+| Google Workspace Gmail | 1:1 Commercial Email (BAA Active) | Native 2-way HubSpot sync; destination for staged follow-up drafts. | `messages.send` disabled in service; Drafts API only. |
+| Google Vault | Compliance Archive (BAA Active) | Immutable 6-year HIPAA archive for email, chat, and voice. | Passive background archive; excluded from operational routing. |
+| Slack | Team UI (BAA Active, PHI-Free) | `#gtm-alerts`, `#gtm-weekly`, Block Kit approval cards, and slash commands. | Outbound Cloud DLP gate strips all PHI before delivery. |
+| GitHub (`amanmishra2/gtm-brain`) | Context-as-Code & Repo | Hosts service code, SQL, prompts, and PR-reviewed `/context/*.md` playbooks. | Zero customer or patient data; PR approval required to deploy. |
+
+---
+
+[Back to README](../README.md) | [Next: 02 — B2B2C Patient Data & HIPAA Architecture](02-b2b2c-patient-data-and-hipaa.md)

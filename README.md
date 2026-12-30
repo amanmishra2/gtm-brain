@@ -1,22 +1,22 @@
 # GTM Brain v2
 
-A single-service GTM intelligence system for a 10–15 person B2B2C healthcare team (Marketing, Sales, and CX)—built on GCP, HubSpot, Freshdesk, Slack, and Gmail with **$0 in incremental SaaS** and strict HIPAA boundaries.
+A GTM knowledge-operations repository and single-service intelligence blueprint for a 10–15 person B2B2C healthcare team (Marketing, Sales, and CX)—designed on GCP, HubSpot, Freshdesk, Slack, and Gmail with **$0 in incremental SaaS** and strict HIPAA boundaries.
 
-> **Sanitized Portfolio Reference:** All partner names, contacts, and sample outputs (*Harbor Care Clinics*, `harborcare.org`) are synthetic examples illustrating the production architecture.
+> **Production vs. Reference Blueprint:** In production, I proposed and built the governed GTM context repository that unified Marketing, Sales, and CX messaging and cut asset creation time by **30%**. This repo pairs that Context-as-Code pattern with a sanitized v2 GCP reference architecture (Cloud Run, BigQuery, Cloud DLP, Vertex AI) and runnable offline gate demo; all partner names, contracts, and outputs (*Harbor Care Clinics*, `harborcare.org`) are synthetic.
 
 ## Outcomes
 
-- **30% faster asset creation:** Marketing, Sales, and CX draft from one version-controlled source of truth instead of reconciling scattered docs and Slack threads.
-- **3–5 hours saved per rep per week:** Automated pre-call briefs, post-call HubSpot notes, staged Gmail follow-ups, and 1-click Closed-Won handoffs eliminate manual CRM and prep work.
-- **One cohesive brand & customer narrative:** Marketing messaging, Sales battlecards, and CX triage replies pull from the same PR-reviewed [`context/`](context/) files.
-- **$0 incremental SaaS:** Runs on existing BAA-covered infrastructure (Cloud Run, BigQuery, Cloud DLP, Vertex AI) with zero custom UIs to maintain.
+- **30% faster asset creation (production):** Marketing, Sales, and CX draft from one PR-reviewed source of truth instead of reconciling scattered docs and Slack threads.
+- **One cohesive brand & customer narrative:** Marketing messaging, Sales battlecards, and CX triage replies pull from the same version-controlled [`context/`](context/) files with named owners.
+- **Zero-UI workflow automation (v2 blueprint):** Automated pre-call briefs, post-call HubSpot notes, staged Gmail follow-ups, and 1-click Closed-Won handoffs run inside existing tools without another dashboard to maintain.
+- **$0 incremental SaaS:** Built on existing BAA-covered GCP infrastructure (Cloud Run, BigQuery, Cloud DLP, Vertex AI) rather than adding separate ELT or reverse-ETL vendors.
 
 ## Before vs. After
 
 | Operational Bottleneck | Before | After (GTM Brain v2) |
 | :--- | :--- | :--- |
 | **Brand & claims alignment** | Separate Marketing, Sales, and CX Google Docs | One PR-reviewed [`context/`](context/) repo with named file owners |
-| **Pre-call & post-call prep** | 20–30 min manual CRM/ticket hunting + note-taking | Auto Slack + HubSpot brief; call notes & Gmail drafts staged automatically |
+| **Pre-call & post-call prep** | Manual CRM/ticket hunting + note-taking | Auto Slack + HubSpot brief; call notes & Gmail drafts staged automatically |
 | **Sales outreach during incidents** | Blind outbound sequences landing during P1 support issues | Automatic `gtm_pause_outreach = TRUE` circuit breaker in HubSpot |
 | **HIPAA & PHI risk** | Manual guesswork on what clinical text was safe for GTM | Fail-closed Cloud DLP (18 Safe Harbor IDs) + `>= 5` k-anonymity SQL views |
 
@@ -115,4 +115,10 @@ python3 -m unittest discover -s tests -v     # Verifies all safety gates, SQL th
 | [`prompts/`](prompts/) | 5 structured prompt files with strict JSON output contracts |
 | [`sql/`](sql/) | Copy-ready PostgreSQL roll-up view (`vw_partner_metrics`) and BigQuery DDL/views |
 | [`examples/`](examples/) | Concrete JSON payloads (Partner 360, Pre-Call Brief, Freshdesk webhook, Slack Block Kit) |
-| [`demo/`](demo/) & [`tests/`](tests/) | Zero-key runnable demo and `pytest` suite verified by GitHub Actions CI |
+| [`demo/`](demo/) & [`tests/`](tests/) | Zero-key runnable demo and `unittest` / `pytest` suite verified by GitHub Actions CI |
+
+## Related
+
+- [GTM Content Engine](https://github.com/amanmishra2/gtm-content-engine): downstream research and governed newsletter pipeline that can consume exported GTM Brain context.
+- [Lead scoring and routing](https://github.com/amanmishra2/lead-scoring-and-routing): CRM migration, statistical lead scoring, routing, and SLA escalation with patient-data boundaries.
+- [Affiliate profile agent](https://github.com/amanmishra2/affiliate-profile-agent): weekly human-gated experiment loop for 120 therapist directory profiles.
